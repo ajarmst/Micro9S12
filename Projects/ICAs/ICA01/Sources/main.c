@@ -1,14 +1,13 @@
 /////////////////////////////////////////////////////////////////////////////
-// HC12 Program:  YourProg - MiniExplanation
+// HS12 Program:  YourProg - MiniExplanation
 // Processor:     MC9S12XDP512
 // Bus Speed:     20 MHz (Requires Active PLL)
 // Author:        This B. You
 // Details:       A more detailed explanation of the program is entered here
 // Date:          Date Created
-// Revision History :
-//  each revision will have a date + desc. of changes
-
+// Revision History :  each revision will have a date + desc. of changes
 /////////////////////////////////////////////////////////////////////////////
+
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
 
@@ -41,7 +40,7 @@ void main(void)
   EnableInterrupts;
 
   /////////////////////////////////////////////////////////////////////////////
-  // one-time initializations
+  // one-time initialization
   /////////////////////////////////////////////////////////////////////////////
 
   PT1AD1 &= 0x1F;
@@ -73,3 +72,6 @@ void main(void)
 /////////////////////////////////////////////////////////////////////////////
 // Interrupt Service Routines
 /////////////////////////////////////////////////////////////////////////////
+
+/*  LocalWords:  hidef
+ */
