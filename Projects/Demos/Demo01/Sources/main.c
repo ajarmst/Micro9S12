@@ -8,12 +8,13 @@
 // Revision History :
 //    20210129.0 - Initial port of code from ICA 02
 //    20210129.1 - First use of code for live demonstration
+//    20210222.2 - Added PLL support.
 /////////////////////////////////////////////////////////////////////////////
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
+#include "pll.h" /* Adjust clock speed */
 
 // other system includes or your includes go here
-//#include "pll.h"
 //#include "stdlib.h"
 //#include "stdio.h"
 
@@ -44,6 +45,7 @@ void main(void)
   // one-time initializations
   /////////////////////////////////////////////////////////////////////////////
 
+  PLL_To20MHz();
   PT1AD1 &= 0x1F;
   DDR1AD1 = 0xE0;
   ATD1DIEN1 |= 0x1F;
