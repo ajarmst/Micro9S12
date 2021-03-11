@@ -18,14 +18,37 @@
 // PLL Types
 /////////////////////////////////////////////////////////////////////////////
 
+//Short names for some types
 typedef unsigned int uint;
+typedef unsigned char byte;
+
+//Supported bus speed presets
+typedef enum ePLL_Speed
+  {
+    ePLL_Speed_8MHz = 8,
+    ePLL_Speed_20MHz = 20
+  } ePLL_Speed;
+
+//Result and error codes
+typedef enum ePLL_Result
+  {
+    ePLL_Success = 0,
+    ePLL_Error_UnsupportedSpeed = -1
+  } ePLL_Result;
+
+/////////////////////////////////////////////////////////////////////////////
+// PLL Global Variables
+/////////////////////////////////////////////////////////////////////////////
+
+//Global variable containing current bus speed
+int gPLL_CurrentBusSpeed = 0; //0 Means an error state
+
 
 /////////////////////////////////////////////////////////////////////////////
 // PLL Function Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
  // Set System Bus to 20 MHz
-
  void PLL_To20MHz(void);
 
 

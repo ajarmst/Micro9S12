@@ -15,7 +15,7 @@
 #include "pll.h" /* Adjust clock speed */
 #include "swled.h"
 
-// other system includes or your includes go here
+
 //#include "stdlib.h"
 //#include "stdio.h"
 
