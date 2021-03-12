@@ -19,3 +19,102 @@
 // Function Implementations
 /////////////////////////////////////////////////////////////////////////////
 
+//Initialize timer with an initial event. Uses channel 0
+void TMR_Init (TMR_Prescale prescale,
+            unsigned int count, int enableInt, TMR_PinAction pinAction)
+{
+  // Sanity check
+  if(prescale < 0 || prescale > 7) return eTMR_Invalid;
+  if(pinAction < 0 || pinAction > 3) return eTMR_Invalid;
+
+  //Enable timer
+  TSCR_TEN = 1;
+
+  //Set prescale;
+  TSCR2 = prescale;
+
+  //Use vhannel 0
+  TIOS |= 0b00000001;
+
+  //Set up pinaction
+  TCTL_OL0 = pinAction & 0b00000001;
+  TCTK_OM0 = (pinAction & 0b00000010) ? 1 : 0;
+
+  //Clear any outstanding flag on 0
+  TFLG1 |= 1;
+
+  //Launch event trigger
+  TC0 = TCNT + count;
+
+  gTMR_Prescale = prescale;
+
+  return eTMR_Success;
+}
+
+//Busy wait on channel 6 for a specified number of ms
+int TMR_Sleep (unsigned int ms)
+{
+  //This routines uses system globals to detect the current
+  //bus speed and timer prescaler to calculate
+  long tickCount = 0 ; // number of ticks on current settings for specified time
+  double tickDuration = 0; // number of ms in one tick.
+  long fullCycles = 0; //number of full cycles of the 16 bit counter
+  long remainingTicks = 0; // Remainder (<65536) tick counts needed
+
+
+  //Sanity check
+  if (gPLL_CurrentBusSpeed < 0 || gTMR_Prescale < 0) //System not set up yet
+    return eTMR_Invalid;
+
+  //Ok how many ticks according to current settings?
+  //One bus cycle takes 1/bus speed seconds
+  //it takes 2^prescale bus cycles per tick.
+  //therefore, 1 tick is 2^prescale/bus freq seconds.
+
+  //We're going to operate in ms, though, so 1 tick will be
+  //1000 * 2^prescale/bus freq  ms.
+
+  //lets calculate it. (nb: left shift in binary is the same
+  // as multiplying by two, so we use it for powers of two)
+
+  tickDuration = 1000.0  * (double) (1 < gTMR_Prescale)
+    / (double) (gPLL_CurrentBusSpeed);
+
+  tickCount = (long) (ms/tickDuration)
+
+    //Recall that our counters are only 16 bits, so the
+    //maximum number of ticks is 65,536 (2^16)
+
+    //we can deal with this by splitting our value into a number
+    //of 65,535 full cycles and a remainder;
+
+    fullCycles = tickCount / 65536;
+    remainingCycles = tickCount % 65536;
+
+    //Set up timer on channel 6;
+    TIOS |= 0b01000000;
+    //No changes to output pins
+    TCTL_OL6 = TCTL_OM6 = 0;
+
+    //Time to start our busy waiting
+
+    //Do full cycles
+    for (long l = 0; l < fullCycles ; ++l)
+      {
+        //Clear Flag for ch 6
+        TFLG1 |= 0b01000000;
+        //set full duration timer
+        TC6 = TCNT - 1;; //Count to one less than current value
+        while(!TFLG1_C6F); //Busy wait
+      }
+
+    //Do remainder
+
+    //Clear Flag for ch 6
+    TFLG1 |= 0b01000000;
+    //set full duration timer
+    TC6 = TCNT + remainingTicks;
+    while(!TFLG1_C6F); //Busy wait
+
+      return eTMR_Success;
+}

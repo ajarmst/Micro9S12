@@ -21,6 +21,7 @@
 //Short names for some types
 typedef unsigned int uint;
 typedef unsigned char byte;
+typedef unsigned long ulong;
 
 //Supported bus speed presets
 typedef enum ePLL_Speed
@@ -33,7 +34,8 @@ typedef enum ePLL_Speed
 typedef enum ePLL_Result
   {
     ePLL_Success = 0,
-    ePLL_Error_UnsupportedSpeed = -1
+    ePLL_Error_UnsupportedSpeed = -1,
+    ePLL_Error_UnableToDetermineSpeed = -2
   } ePLL_Result;
 
 /////////////////////////////////////////////////////////////////////////////
@@ -41,16 +43,21 @@ typedef enum ePLL_Result
 /////////////////////////////////////////////////////////////////////////////
 
 //Global variable containing current bus speed
-int gPLL_CurrentBusSpeed = 0; //0 Means an error state
+long gPLL_CurrentBusSpeed = ePLL_Error_UnsupportedSpeed; //default to error state
 
 
 /////////////////////////////////////////////////////////////////////////////
 // PLL Function Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
- // Set System Bus to 20 MHz
- void PLL_To20MHz(void);
+// Set system to pre-defined speed
+ePLL_Result PLL_SetBusSpeed(ePLL_Speed speed);
 
+//Retrieves, calculates and returns current bus speed in Hz
+long PLL_GetCurrentBusSPeed(void);
+
+// Set System Bus to 20 MHz
+void PLL_To20MHz(void);
 
 /////////////////////////////////////////////////////////////////////////////
 // Helper Functions
