@@ -7,7 +7,7 @@
 /////////////////////////////////////////////////////////////////////////////
 // Library Variables
 /////////////////////////////////////////////////////////////////////////////
-extern long gTMR_Prescale;
+long gTMR_Prescale = eTMR_Invalid;
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -23,7 +23,8 @@ extern long gTMR_Prescale;
 //Initialize timer with an initial event. Uses channel 0
 int TMR_Init (int prescale,
             unsigned int count, int enableInt, int pinAction)
-{
+{ 
+ 
   // Sanity check
   if(prescale < 0 || prescale > 7) return eTMR_Invalid;
   if(pinAction < 0 || pinAction > 3) return eTMR_Invalid;
@@ -79,7 +80,7 @@ int TMR_Sleep (unsigned int ms)
   //lets calculate it. (nb: left shift in binary is the same
   // as multiplying by two, so we use it for powers of two)
 
-  tickDuration = 1000.0  * (double) (1 < gTMR_Prescale)
+  tickDuration = 1000.0  * (double) (1 << gTMR_Prescale)
     / (double) (gPLL_CurrentBusSpeed);
 
   tickCount = (long) (ms/tickDuration);

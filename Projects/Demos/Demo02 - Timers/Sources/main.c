@@ -51,38 +51,22 @@ void main(void)
 
   PLL_To20MHz();
   configureSwitchesLEDs();
+  TMR_Init(7, 0, 0, 1);
 
-  //Timer Configuration
-  //TSCR1 = 0b10000000; // 7.3.2.6
-  TSCR1_TEN = 1;
-  //TSCR1 |= TSCR1_TEN_MASK;
+  /////////////////////////////////////////////////////////////////////////////
+  // main program loop
+  /////////////////////////////////////////////////////////////////////////////
 
-  // set prescale to /128
-  TSCR2 = 0b00000111;
+  toggleLEDs(eRed | eYellow | eGreen);
+  TMR_Sleep(10000);
 
-  // turn on chan 0 as output compare
-  TIOS |= 0b00000001;
-  //TIOS_IOS0 = 1;
-
-  //Set pin 9 to toggle (pin 9, TC0)
-  TCTL2_OL0 = 1;
-  TCTL2_OM0 = 0;
-
-  // clear pending flag (may or may not be set)
+// clear pending flag (may or may not be set)
   TFLG1 = 1;
 
   // arm for event, now + 100ms
   TC0 = TCNT + 15625;
 
   // done! timer is armed to go off on chan0 100ms from now!
-
-  /////////////////////////////////////////////////////////////////////////////
-  // main program loop
-  /////////////////////////////////////////////////////////////////////////////
-
-         gTMR_Prescale = 7;
-  toggleLEDs(eRed | eYellow | eGreen);
-  TMR_Sleep(10000);
 
   for (;;)
   {
