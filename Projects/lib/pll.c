@@ -1,4 +1,8 @@
 #include "pll.h"
+#include "timer.h"
+
+//Global variables
+long gPLL_CurrentBusSpeed = ePLL_Error_PLLUninitialized ;
 
 //Routine to set one of several pre-configured speeds.
 ePLL_Result PLL_SetBusSpeed(ePLL_Speed speed)

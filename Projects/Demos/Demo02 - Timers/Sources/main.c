@@ -14,6 +14,7 @@
 #include "derivative.h" /* derivative-specific definitions */
 #include "pll.h" /* Adjust clock speed */
 #include "swled.h"
+#include "timer.h"
 
 
 //#include "stdlib.h"
@@ -79,6 +80,9 @@ void main(void)
   // main program loop
   /////////////////////////////////////////////////////////////////////////////
 
+         gTMR_Prescale = 7;
+  toggleLEDs(eRed | eYellow | eGreen);
+  TMR_Sleep(10000);
 
   for (;;)
   {

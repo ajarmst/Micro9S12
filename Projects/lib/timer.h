@@ -51,16 +51,14 @@ typedef enum eTMR_Result
     eTMR_GeneralError = -1,
     eTMR_Invalid = -2,
     eTMR_OutOfRange = -3
-  } eTMR_Result;
-
-
+  } eTMR_Result;       
+  
 /////////////////////////////////////////////////////////////////////////////
-// Timer Globals
+// PLL Globals
 /////////////////////////////////////////////////////////////////////////////
 
-// Current prescale value
-int gTMR_Prescale = eTMR_Invalid;
-
+extern long gTMR_Prescale;
+  
 
 /////////////////////////////////////////////////////////////////////////////
 // Timer Function Prototypes
@@ -73,8 +71,7 @@ int gTMR_Prescale = eTMR_Invalid;
 // uiOffset is initial offset from TCNT (first event time)
 // enableInt is flag for enabling interrupts on OC0
 // pin action is action pin should take on event
-void TMR_Init (TMR_Prescale prescale,
-            unsigned int count, int enableInt, TMR_PinAction pinAction);
+int TMR_Init (int prescale, unsigned int count, int enableInt, int pinAction);
 
 // blocking delay for x ms - requires previous InitTimer call
 // calculates values required to generate 1ms delay (may not be perfectly accurate)

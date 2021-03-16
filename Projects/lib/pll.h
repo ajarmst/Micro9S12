@@ -35,16 +35,16 @@ typedef enum ePLL_Result
   {
     ePLL_Success = 0,
     ePLL_Error_UnsupportedSpeed = -1,
-    ePLL_Error_UnableToDetermineSpeed = -2
+    ePLL_Error_UnableToDetermineSpeed = -2,
+    ePLL_Error_PLLUninitialized = -3
   } ePLL_Result;
-
+  
+                    
 /////////////////////////////////////////////////////////////////////////////
-// PLL Global Variables
+// PLL Globals
 /////////////////////////////////////////////////////////////////////////////
 
-//Global variable containing current bus speed
-long gPLL_CurrentBusSpeed = ePLL_Error_UnsupportedSpeed; //default to error state
-
+extern long gPLL_CurrentBusSpeed;
 
 /////////////////////////////////////////////////////////////////////////////
 // PLL Function Prototypes

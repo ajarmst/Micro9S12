@@ -1,12 +1,13 @@
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
 
+#include "pll.h"
 #include "timer.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // Library Variables
 /////////////////////////////////////////////////////////////////////////////
-
+extern long gTMR_Prescale;
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -20,15 +21,15 @@
 /////////////////////////////////////////////////////////////////////////////
 
 //Initialize timer with an initial event. Uses channel 0
-void TMR_Init (TMR_Prescale prescale,
-            unsigned int count, int enableInt, TMR_PinAction pinAction)
+int TMR_Init (int prescale,
+            unsigned int count, int enableInt, int pinAction)
 {
   // Sanity check
   if(prescale < 0 || prescale > 7) return eTMR_Invalid;
   if(pinAction < 0 || pinAction > 3) return eTMR_Invalid;
 
   //Enable timer
-  TSCR_TEN = 1;
+  TSCR1_TEN = 1;
 
   //Set prescale;
   TSCR2 = prescale;
@@ -37,8 +38,8 @@ void TMR_Init (TMR_Prescale prescale,
   TIOS |= 0b00000001;
 
   //Set up pinaction
-  TCTL_OL0 = pinAction & 0b00000001;
-  TCTK_OM0 = (pinAction & 0b00000010) ? 1 : 0;
+  TCTL2_OL0 = pinAction & 0b00000001;
+  TCTL2_OM0 = (pinAction & 0b00000010) ? 1 : 0;
 
   //Clear any outstanding flag on 0
   TFLG1 |= 1;
@@ -59,7 +60,8 @@ int TMR_Sleep (unsigned int ms)
   long tickCount = 0 ; // number of ticks on current settings for specified time
   double tickDuration = 0; // number of ms in one tick.
   long fullCycles = 0; //number of full cycles of the 16 bit counter
-  long remainingTicks = 0; // Remainder (<65536) tick counts needed
+  long remainingCycles = 0; // Remainder (<65536) tick counts needed
+  long l = 0; // Loop counter
 
 
   //Sanity check
@@ -80,7 +82,7 @@ int TMR_Sleep (unsigned int ms)
   tickDuration = 1000.0  * (double) (1 < gTMR_Prescale)
     / (double) (gPLL_CurrentBusSpeed);
 
-  tickCount = (long) (ms/tickDuration)
+  tickCount = (long) (ms/tickDuration);
 
     //Recall that our counters are only 16 bits, so the
     //maximum number of ticks is 65,536 (2^16)
@@ -94,17 +96,18 @@ int TMR_Sleep (unsigned int ms)
     //Set up timer on channel 6;
     TIOS |= 0b01000000;
     //No changes to output pins
-    TCTL_OL6 = TCTL_OM6 = 0;
+    TCTL1_OL6 = 0;
+    TCTL1_OM6 = 0;
 
     //Time to start our busy waiting
 
     //Do full cycles
-    for (long l = 0; l < fullCycles ; ++l)
+    for (l = 0; l < fullCycles ; ++l)
       {
         //Clear Flag for ch 6
         TFLG1 |= 0b01000000;
         //set full duration timer
-        TC6 = TCNT - 1;; //Count to one less than current value
+        TC6 = TCNT - 1; //Count to one less than current value
         while(!TFLG1_C6F); //Busy wait
       }
 
@@ -113,7 +116,7 @@ int TMR_Sleep (unsigned int ms)
     //Clear Flag for ch 6
     TFLG1 |= 0b01000000;
     //set full duration timer
-    TC6 = TCNT + remainingTicks;
+    TC6 = TCNT + remainingCycles;
     while(!TFLG1_C6F); //Busy wait
 
       return eTMR_Success;
