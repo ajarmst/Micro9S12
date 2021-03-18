@@ -51,7 +51,7 @@ void main(void)
 
   PLL_To20MHz();
   configureSwitchesLEDs();
-  TMR_Init(7, 0, 0, 1);
+  TMR_Init(eTMR_Prescale_128, 0, 0, eTMR_Pin_Toggle);
 
   /////////////////////////////////////////////////////////////////////////////
   // main program loop
