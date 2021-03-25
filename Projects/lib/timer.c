@@ -97,7 +97,7 @@ int TMR_Sleep (unsigned int ms)
     //Set up timer on channel 6;
     TIOS |= 0b01000000;
     //No changes to output pins
-    TCTL1_OL6 = 0;
+    TCTL1_OL6 = 1;   //Change to one for toggling on pin18 (troubleshoot)
     TCTL1_OM6 = 0;
 
     //Time to start our busy waiting
