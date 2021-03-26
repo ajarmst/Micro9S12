@@ -36,6 +36,7 @@ void main(void)
 {
   //Variables
   uint counter = 0;
+  int state = 0; //For animation
   // main entry point
   _DISABLE_COP();
   EnableInterrupts;
@@ -60,7 +61,7 @@ void main(void)
   TFLG1 = 1;
 
   // arm for event, now + 100ms
-  TC0 = TCNT + 15625;
+  TC0 = TCNT + 50000;//15625;
 
   // done! timer is armed to go off on chan0 100ms from now!
 
@@ -74,9 +75,29 @@ void main(void)
       // rearm for another 100ms
       TC0 = TC0 + 15625;
 
-      SEGS_16H(counter,0);
-      SEGS_16D(counter++,1);
-    }
+// If a button is pressed, don't do seg update
+if (getSwitches())
+{
+  //Left is clear, Middle is animate
+  switch(getSwitches())
+  {
+    case eLeft:
+    SEGS_Clear();
+    break;
+    case eMiddle:
+    state = SEGS_Animate(0,SEGS_Snake,state,0);
+    break;
+  }
+}
+else 
+{ //Update display with count
+// Use LEDs to display 3 lsb on count
+  setLEDs(counter % 8);
+  SEGS_16H(counter,0);
+  SEGS_16D(counter++,1);
+}
+    
+}
 
 }
 

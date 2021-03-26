@@ -24,7 +24,6 @@ long gTMR_Prescale = eTMR_Invalid;
 int TMR_Init (int prescale,
             unsigned int count, int enableInt, int pinAction)
 { 
- 
   // Sanity check
   if(prescale < 0 || prescale > 7) return eTMR_Invalid;
   if(pinAction < 0 || pinAction > 3) return eTMR_Invalid;
@@ -65,6 +64,9 @@ int TMR_Sleep (unsigned int ms)
   long l = 0; // Loop counter
 
 
+  //Added to speed up the case of a zero delay
+  if (!ms) return eTMR_Success;
+  
   //Sanity check
   if (gPLL_CurrentBusSpeed < 0 || gTMR_Prescale < 0) //System not set up yet
     return eTMR_Invalid;

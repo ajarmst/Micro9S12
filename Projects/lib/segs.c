@@ -9,9 +9,9 @@
 /////////////////////////////////////////////////////////////////////////////
 
 //For doing spinners.  First value is count of remaining values.
-const int cSEGSClockwise[] = {7,64,32,16,1,8,2};
-const int cSEGSWiddershins[] = {7,64,2,8,1,16,32};
-const int cSEGSSnake[] = {8,64,32,4,16,1,8,4,32};
+const int SEGS_Clockwise[] = {7,64,32,16,1,8,2};
+const int SEGS_Widdershins[] = {7,64,2,8,1,16,32};
+const int SEGS_Snake[] = {8,64,32,4,8,1,16,4,2};
 
 /////////////////////////////////////////////////////////////////////////////
 // Function Implementations
@@ -47,12 +47,15 @@ void SEGS_Normal (byte Addr, byte Value, eSEGS_DPOption dp)
 }
 
 // control segs manually
-void SEGS_Custom (byte Addr, byte Value)
+void SEGS_Custom (byte Addr, byte Value, eSEGS_DPOption dp)
 {
   //Basically the same as above, but no decode.
   Addr &= 0x07; //Trim addr to three bits
   //Add remainder of command: A,Normal,no Decode,Hex,No data
   Addr |= 0b01111000;
+   // Turn on decimal point?
+  if (dp) Value &= (~0x80);
+  else Value |= 0x80;
 
   // Put command in
   PORTB = Addr;
@@ -126,7 +129,7 @@ void SEGS_Clear(void)
 {         
   int i = 0; // Loop counter
   for(i = 0; i < 8; ++i)
-    SEGS_Custom(i,0);
+    SEGS_Custom(i,0,0);
 }
 
 
@@ -145,7 +148,18 @@ void SEGS_Error (int errNo)
 // Segment animation. Wait the specifed delay, then change the addressed
 // digit to the next state, as defined by the array passed in.  Returns
 // value for next state.
-int SEGS_Animate(int pattern[], int state, int delayms)
+int SEGS_Animate(byte Addr, int pattern[], int state, uint delayms)
 {
-  return 0;
+  //The array we got has the various segment values, 
+  //preceded (in position [0]) the count of symbols
+  //0 index is a special case.
+  
+  //Rationalize the state to a valid number
+  state %= pattern[0] + 1; //Pattern[0] is the number of steps in the animation
+  if(!state) state = 1;
+  //Delay?
+  if (delayms) TMR_Sleep(delayms);
+  //Put the relevant symbol into the specified address
+  SEGS_Custom(Addr,pattern[state],0);
+  return ++state;
 }

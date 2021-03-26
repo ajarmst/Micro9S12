@@ -33,7 +33,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////////////////////
-// Macros
+// Macros and Constants
 /////////////////////////////////////////////////////////////////////////////
 
 // Pulse Port A LSB low then high to latch new value
@@ -44,6 +44,11 @@
 
 //Set the mode line lowe
 #define SEGS_MH PORTA |= 0x02;
+
+//For doing spinners.  First value is count of remaining values.
+extern const int SEGS_Clockwise[];
+extern const int SEGS_Widdershins[];
+extern const int SEGS_Snake[];
 
 /////////////////////////////////////////////////////////////////////////////
 // Types
@@ -67,7 +72,7 @@ typedef enum eSEGS_DPOption
 void SEGS_Init (void);
 
 // control segs manually
-void SEGS_Custom (byte Addr, byte Value);
+void SEGS_Custom (byte Addr, byte Value, eSEGS_DPOption dp);
 
 // show HEX decoding (changes all of display to HEX, w/wo dp)
 void SEGS_Normal (byte Addr, byte Value, eSEGS_DPOption dp);
@@ -96,6 +101,6 @@ void SEGS_Error (int errNo);
 // Segment animation. Wait the specifed delay, then change the addressed
 // digit to the next state, as defined by the array passed in.  Returns
 // value for next state.
-int SEGS_Animate(int pattern[], int state, int delayms);
+int SEGS_Animate(byte Addr, int pattern[], int state, int delayms);
 
 #endif///
