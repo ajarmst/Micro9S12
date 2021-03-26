@@ -90,7 +90,7 @@ void SEGS_CodeB (byte Addr, byte Value)
 
 // show a 16-bit value on the upper or lower display
 void SEGS_16H (uint Value, byte Line)
-{     
+{
   int i = 0; // Loop counter
   //Discard digits to the left of the first four
   Value &= 0xFFFF;
@@ -103,7 +103,7 @@ void SEGS_16H (uint Value, byte Line)
 
 // show a decimal value on the first or second line of the 7-segs
 void SEGS_16D (uint Value, byte Line)
-{                    
+{
   int i = 0; // Loop counter
   // I really want to avoid using pow(), and this allows shifting
   const int placeval[] = {1000,100,10,1};
@@ -126,14 +126,13 @@ void SEGS_8 (byte Addr, byte Value)
 
 // clear the display
 void SEGS_Clear(void)
-{         
+{
   int i = 0; // Loop counter
   for(i = 0; i < 8; ++i)
     SEGS_Custom(i,0,0);
 }
 
-
-      // say 'help' as best the 7-segs can show
+// say 'help' as best the 7-segs can show
 void SEGS_SayHelp (void)
 {
 
@@ -150,10 +149,10 @@ void SEGS_Error (int errNo)
 // value for next state.
 int SEGS_Animate(byte Addr, int pattern[], int state, uint delayms)
 {
-  //The array we got has the various segment values, 
+  //The array we got has the various segment values,
   //preceded (in position [0]) the count of symbols
   //0 index is a special case.
-  
+
   //Rationalize the state to a valid number
   state %= pattern[0] + 1; //Pattern[0] is the number of steps in the animation
   if(!state) state = 1;

@@ -54,7 +54,7 @@ extern const int SEGS_Snake[];
 // Types
 /////////////////////////////////////////////////////////////////////////////
 
-typedef byte byte;
+typedef unsigned char byte;
 typedef unsigned int uint;
 typedef unsigned long int ulong;
 
