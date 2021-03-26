@@ -37,8 +37,8 @@ typedef enum LEDS{
 void configureSwitchesLEDs(void); // Set up GPIO port
 uint getSwitches(void);  //Returns an octal value for switch states
 void setLEDs(uint mask); //Sets leds to state described by mask
-void clearLEDs (void); //clears (shuts off) all 3 LEDs 
-void toggleLEDs (int LED); //Toggle specified LED
+void clearLEDs (void); //clears (shuts off) all 3 LEDs
+void toggleLEDs (int LEDs); //Toggle specified LED(s)
 
 /////////////////////////////////////////////////////////////////////////////
 // Hidden Helpers (local to implementation only)
