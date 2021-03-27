@@ -49,6 +49,7 @@
 extern const int SEGS_Clockwise[];
 extern const int SEGS_Widdershins[];
 extern const int SEGS_Snake[];
+extern const int SEGS_All_ClockWise[];
 
 /////////////////////////////////////////////////////////////////////////////
 // Types
@@ -87,20 +88,29 @@ void SEGS_16H (uint Value, byte Line);
 void SEGS_16D (uint Value, byte Line);
 
 // show the 8-bit value starting on the digit as addr (0-6)
-void SEGS_8 (byte Addr, byte Value);
+void SEGS_8H (byte Addr, byte Value);
+// show the 8-bit value starting on the digit as addr (0-6)
+
+void SEGS_8D (byte Addr, byte Value);
 
 // clear the display
-void SEGS_Clear(void);
+void SEGS_ClearLine(byte Line);
+
+void SEGS_ClearAll();
 
 // say 'help' as best the 7-segs can show
-void SEGS_SayHelp (void);
+void SEGS_HelpA (byte Line); // Using A
+
+void SEGS_HelpB (byte Line); // Using B
 
 // say Err# where # is a hex value
-void SEGS_Error (int errNo);
+void SEGS_Err (int errNo, byte Line);
 
+void SEGS_ErrDebug(int errNo, uint debugCode);
 // Segment animation. Wait the specifed delay, then change the addressed
 // digit to the next state, as defined by the array passed in.  Returns
 // value for next state.
-int SEGS_Animate(byte Addr, int pattern[], int state, int delayms);
+int SEGS_AnimateDigit(byte Addr, int pattern[], int state, int delayms);
+int SEGS_AnimateAll(int pattern[], int state, uint delayms);
 
 #endif///

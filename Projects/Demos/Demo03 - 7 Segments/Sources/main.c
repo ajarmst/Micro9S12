@@ -36,7 +36,8 @@ void main(void)
 {
   //Variables
   uint counter = 0;
-  int state = 0; //For animation
+  int stateD = 0; //For animation
+  int stateA = 0; // ditto
   // main entry point
   _DISABLE_COP();
   EnableInterrupts;
@@ -82,10 +83,13 @@ void main(void)
           switch(getSwitches())
             {
             case eLeft:
-              SEGS_Clear();
+              SEGS_ClearAll();
               break;
             case eMiddle:
-              state = SEGS_Animate(0,SEGS_Snake,state,0);
+              stateD = SEGS_AnimateDigit(0,SEGS_Snake,stateD,0);
+              break;
+            case eRight:
+              stateA = SEGS_AnimateAll(SEGS_All_ClockWise, stateA,0);
               break;
             case eMiddle | eLeft: //Both buttons simultaneously
               counter = 0;
