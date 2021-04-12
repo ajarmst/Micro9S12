@@ -124,11 +124,19 @@ void SEGS_16D (uint Value, byte Line)
 // show the 8-bit value starting on the digit as addr (0-6)
 void SEGS_8H (byte Addr, byte Value)
 {
-
+  //Valid Addr?
+  if(addr >= 6) return; //TODO: add error value returning.
+  SEGS_Normal(addr, Value >> 4, 0);
+  SEGS_Normal(addr + 1, Value & 0x0F, 0);
 }
 // show the 8-bit value starting on the digit as addr (0-6)
 void SEGS_8D (byte Addr, byte Value)
 {
+  //Valid Addr?
+  if(addr >= 6) return; //TODO: add error value returning.
+  Value %= 100; //Keep value under 100
+  SEGS_Normal(addr, Value / 10, 0);
+  SEGS_Normal(addr + 1, Value % 10, 0);
 
 }
 // clear the display
@@ -210,7 +218,7 @@ int SEGS_AnimateDigit(byte Addr, int pattern[], int state, uint delayms)
   //Delay?
   if (delayms) TMR_Sleep(delayms);
   //Put the relevant symbol into the specified address
-  SEGS_Custom(Addr,pattern[state],0);
+  SEGS_Custom(Addr, pattern[state],0);
   return ++state;
 }
 
