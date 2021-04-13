@@ -37,19 +37,19 @@
 /////////////////////////////////////////////////////////////////////////////
 
 // Pulse Port A LSB low then high to latch new value
-#define SEGS_WLATCH PORTA &= (~0x01); PORTA |= 0x01;
+#define SEG_WLATCH PORTA &= (~0x01); PORTA |= 0x01;
 
 //Set the mode bit low
-#define SEGS_ML PORTA &= (~0x02);
+#define SEG_ML PORTA &= (~0x02);
 
 //Set the mode line lowe
-#define SEGS_MH PORTA |= 0x02;
+#define SEG_MH PORTA |= 0x02;
 
 //For doing spinners.  First value is count of remaining values.
-extern const int SEGS_Clockwise[];
-extern const int SEGS_Widdershins[];
-extern const int SEGS_Snake[];
-extern const int SEGS_All_ClockWise[];
+extern const int SEG_Clockwise[];
+extern const int SEG_Widdershins[];
+extern const int SEG_Snake[];
+extern const int SEG_All_ClockWise[];
 
 /////////////////////////////////////////////////////////////////////////////
 // Types
@@ -60,57 +60,57 @@ typedef unsigned int uint;
 typedef unsigned long int ulong;
 
 // for functions that want to add/kill the decimal point
-typedef enum eSEGS_DPOption
+typedef enum eSEG_DPOption
   {
-    eSEGS_DP_Off, eSEGS_DP_On
-  } eSEGS_DPOption;
+    eSEG_DP_Off, eSEG_DP_On
+  } eSEG_DPOption;
 
 /////////////////////////////////////////////////////////////////////////////
 // Library Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
 // setup ports to speak with 7-segs
-void SEGS_Init (void);
+void SEG_Init (void);
 
 // control segs manually
-void SEGS_Custom (byte Addr, byte Value, eSEGS_DPOption dp);
+void SEG_Custom (byte Addr, byte Value, eSEG_DPOption dp);
 
 // show HEX decoding (changes all of display to HEX, w/wo dp)
-void SEGS_Normal (byte Addr, byte Value, eSEGS_DPOption dp);
+void SEG_Normal (byte Addr, byte Value, eSEG_DPOption dp);
 
 // go code B (changes all of display to code b)
-void SEGS_CodeB (byte Addr, byte Value);
+void SEG_CodeB (byte Addr, byte Value);
 
 // show a 16-bit value on the upper or lower display
-void SEGS_16H (uint Value, byte Line);
+void SEG_16H (uint Value, byte Line);
 
 // show a decimal value on the first or second line of the 7-segs
-void SEGS_16D (uint Value, byte Line);
+void SEG_16D (uint Value, byte Line);
 
 // show the 8-bit value starting on the digit as addr (0-6)
-void SEGS_8H (byte Addr, byte Value);
+void SEG_8H (byte Addr, byte Value);
 // show the 8-bit value starting on the digit as addr (0-6)
 
-void SEGS_8D (byte Addr, byte Value);
+void SEG_8D (byte Addr, byte Value);
 
 // clear the display
-void SEGS_ClearLine(byte Line);
+void SEG_ClearLine(byte Line);
 
-void SEGS_ClearAll();
+void SEG_ClearAll();
 
 // say 'help' as best the 7-segs can show
-void SEGS_HelpA (byte Line); // Using A
+void SEG_HelpA (byte Line); // Using A
 
-void SEGS_HelpB (byte Line); // Using B
+void SEG_HelpB (byte Line); // Using B
 
 // say Err# where # is a hex value
-void SEGS_Err (int errNo, byte Line);
+void SEG_Err (int errNo, byte Line);
 
-void SEGS_ErrDebug(int errNo, uint debugCode);
+void SEG_ErrDebug(int errNo, uint debugCode);
 // Segment animation. Wait the specifed delay, then change the addressed
 // digit to the next state, as defined by the array passed in.  Returns
 // value for next state.
-int SEGS_AnimateDigit(byte Addr, int pattern[], int state, int delayms);
-int SEGS_AnimateAll(int pattern[], int state, uint delayms);
+int SEG_AnimateDigit(byte Addr, int pattern[], int state, int delayms);
+int SEG_AnimateAll(int pattern[], int state, uint delayms);
 
-#endif///
+#endif

@@ -1,6 +1,7 @@
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
 #include "swled.h"
+#include "timer.h"
 
 // other includes, as *required* for this implementation
 
@@ -22,38 +23,50 @@
 
 
 //Set up switch and led GPIO port
-void configureSwitchesLEDs(void)
+void SWL_Init(void)
 {
   PT1AD1 &= 0x1F;
   DDR1AD1 = 0xE0;
   ATD1DIEN1 |= 0x1F;
 }
 
-//Return the current state of all 5 switches 
-uint getSwitches(void) {
-    // return switch state, masked.
+//Return the current state of all 5 switches
+byte SWL_GetSwitches(void) {
+  // return switch state, masked.
   return PT1AD1 & 0x1F; //0b0001 1111
 }
 
+//Return the current state of all 5 switches
+//but a 1 requires that switch  was high both at
+//the call and after argument miLliseconds.
+//Uses timer, assumes it is set up.
+byte getSwitchesDelay(byte ms) {
+  // return switch state, masked.
+  byte state = PT1AD1 & 0x1F; //initial read
+  //Wait for argument ms;
+  TMR_Sleep(ms);
+  return PT1AD1 & state; //Only switches that are 1 at beginning and after ms
+}
+
 // Manipulate all 3 at once
-void  setLEDs(uint mask){
+void  SWL_SetLEDs(uint mask){
   int inState, outState;
   clearLEDs();
   inState = PT1AD1;
-  mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move 
-  outState = PT1AD1 |= mask; 
+  mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move
+  outState = PT1AD1 |= mask;
 }
 
 // turn off all LEDs
-void clearLEDs (void){ 
-  //At least three ways to do this...       
+void SWL_ClearLEDs (void){
+  //At least three ways to do this...
   //PT1AD1 &= 0x1F;
   //PT1AD1 &= ~(eRed | eYellow | eGreen);
   PT1AD1 &= ~eAllLEDs;
 }
 
 //Toggle specified LED(s)
-void toggleLEDs (int LEDs)
+void SWL_ToggleLEDs (int LEDs)
 {
   if (LEDs <= eAllLEDs && LEDs >= eGreen) //Make sure its LEDs
   {
