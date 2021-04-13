@@ -40,7 +40,7 @@ byte SWL_GetSwitches(void) {
 //but a 1 requires that switch  was high both at
 //the call and after argument miLliseconds.
 //Uses timer, assumes it is set up.
-byte getSwitchesDelay(byte ms) {
+byte SWL_GetSwitchesDelay(byte ms) {
   // return switch state, masked.
   byte state = PT1AD1 & 0x1F; //initial read
   //Wait for argument ms;
@@ -51,7 +51,7 @@ byte getSwitchesDelay(byte ms) {
 // Manipulate all 3 at once
 void  SWL_SetLEDs(uint mask){
   int inState, outState;
-  clearLEDs();
+  SWL_ClearLEDs();
   inState = PT1AD1;
   mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move
   outState = PT1AD1 |= mask;

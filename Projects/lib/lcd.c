@@ -14,15 +14,38 @@
 /////////////////////////////////////////////////////////////////////////////
 
 //Set up the Hitachi
+//NOTE:  Assumes Timer already set up!
 void LCD_Init (void)
 {
-
+  //Initial state of portH and portK pins
+  LCD_EDown; //Idle state
+  LCD_RWDown;
+  LCD_RSDown;
+  //Just like the algorithm in the part manual (see notes)
+  //Wait for stable power, interface boot, then
+  //Send first initialization Commands
+  LCD_Inst_Delay(eLCD_Setup,50);
+  //Wait for at least 4.1, then strobe
+  LCD_Inst_Delay(eLCD_Setup, 15);
+  //At least 100 microseconds (very conservative)
+  //One last strobe
+  LCD_Inst_Delay(eLCD_Setup, LCD_INST_DELAY_DEFAULT);
+  //This got tedious, so I wrote a busy flag-less version
+  //(Theoretically, my busy flag should now be available)
+  LCD_Inst_Delay(eLCD_Setup, LCD_INST_DELAY_DEFAULT);// We mean it as a command this time
+  // LCD_Inst_Delay(eLCD_Off, LCD_INST_DELAY_DEFAULT);
+  LCD_Inst_Delay(eLCD_Clear, LCD_INST_DELAY_DEFAULT);
+  LCD_Inst_Delay(eLCD_Entry_LtoR_NoShift, LCD_INST_DELAY_DEFAULT);
+  //AFter this, manual says we can use the busy flag.  No more delays.
 }
-
 
 void LCD_Busy(void) //Block until LCD is accepting input
 {
   byte inVal = 0; //Buffer for input
+  //Uncomment below for debugging, convert busy flag detection
+  // to simple delay loop.
+  //{TMR_Sleep(LCD_INST_DELAY_DEFAULT); return;}
+
   LCD_RSDown; //RS = 0 Instruction
   LCD_RWUp; // RW = 1 Reading from
 
@@ -36,7 +59,22 @@ void LCD_Busy(void) //Block until LCD is accepting input
   while(inVal & 0x80);
 }
 
-//Execute a command on the Hitachi
+//Execute a command on the Hitachi, preceded by fixed delay in ms
+void LCD_Inst_Delay (byte val, byte ms)
+{
+  TMR_Sleep(ms); //Wait specified
+  LCD_RWDown;  //Writing
+  LCD_RSDown; //Command
+
+  PTH = val; //Put command on port H
+
+  //Strobe Enable line to execute
+  LCD_EUp;
+  LCD_EDown;
+}
+
+
+//Execute a command on the Hitachi paying attention to busy flag
 void LCD_Inst (byte val)
 {
   LCD_Busy(); //Wait until device is ready
@@ -50,7 +88,7 @@ void LCD_Inst (byte val)
   LCD_EDown;
 }
 
-//Pass data to the Hitachi
+//P/ass data to the Hitachi
 void LCD_Data (byte val)
 {
   LCD_Busy(); //Wait until device is ready
@@ -64,15 +102,22 @@ void LCD_Data (byte val)
   LCD_EDown;
 }
 
+//Move to specified location (actual index)
 void LCD_Addr (byte addr)
 {
-
+  //Ensure in range value with modulus:
+  addr %= (LCD_COLS * LCD_ROWS);
+  LCD_Inst(eLCD_Set_DDAddr_Pfx | addr);
 }
 
-
-void LCD_AddrXY (unsigned char ix, unsigned char iy)
+//Go to specified location (inferred from col,row) 0,0 is top left
+//This is the naive version. Discuss why it doesn't work
+void LCD_AddrXY (byte row, byte col)
 {
-
+  //Sanitize input using modulus
+  row %= LCD_ROWS;
+  col %= LCD_COLS;
+  LCD_Addr(row * LCD_COLS + col);
 }
 
 void LCD_String (char const * straddr)
@@ -80,42 +125,42 @@ void LCD_String (char const * straddr)
 
 }
 
-void LCD_StringXY (unsigned char ix, unsigned char iy, char const * const straddr)
-{
+  void LCD_StringXY (unsigned char ix, unsigned char iy, char const * const straddr)
+  {
 
-}
+  }
 
-void LCD_DispControl (unsigned char curon, unsigned char blinkon)
-{
+  void LCD_DispControl (unsigned char curon, unsigned char blinkon)
+  {
 
-}
+  }
 
-void LCD_Clear (void)
-{
+  void LCD_Clear (void)
+  {
 
-}
+  }
 
-void LCD_Home (void)
-{
+  void LCD_Home (void)
+  {
 
-}
+  }
 
-void LCD_ShiftL (void)
-{
+  void LCD_ShiftL (void)
+  {
 
-}
+  }
 
-void LCD_ShiftR (void)
-{
+  void LCD_ShiftR (void)
+  {
 
-}
+  }
 
-void LCD_CGAddr (unsigned char addr)
-{
+  void LCD_CGAddr (unsigned char addr)
+  {
 
-}
+  }
 
-void LCD_CGChar (unsigned char cgAddr, unsigned char const * const cgData)
-{
+  void LCD_CGChar (unsigned char cgAddr, unsigned char const * const cgData)
+  {
 
-}
+  }

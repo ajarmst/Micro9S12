@@ -35,20 +35,29 @@
 #define LCD_RWDown PORTK &= (~2); DDRH = 0xFF;
 
 //This is borderline for timing.  If problems, add microdelay
-#define LCD_EUp PORTK |= 4;
+#define LCD_EUp PORTK |= 1;
 #define LCD_EDown PORTK &= (~1);
 #define LCD_RSUp PORTK  |= 4;
 #define LCD_RSDown PORTK  &= (~4);
-#define LCD_MicroDelay { char __x = 1; while(--__x); }
+#define LCD_MicroDelay { char __x = 10; while(--__x); }
 
+// Magic number aggregation
+#define LCD_COLS 20 //Number of letters per line
+#define LCD_ROWS 4 //Number of
+#define LCD_INST_DELAY_DEFAULT 100 //ms, delay used when busy flag unavailable
 /////////////////////////////////////////////////////////////////////////////
 // Types
 /////////////////////////////////////////////////////////////////////////////
 
 typedef enum eLCD_Commands
   {
-
-
+    eLCD_Setup = 0x38, //Function set: DataLength 1 byte; 4 Lines, font 0
+    eLCD_Off = 0x0C,
+    eLCD_Home = 0x02,
+    eLCD_Clear = 0x01,
+    eLCD_Entry_LtoR_NoShift = 0x06,
+    eLCD_Set_DDAddr_Pfx = 0x80, //Or with address cell (7 bits)
+    eLCD_Set_CGAddr_Pfx = 0x40, //Or with address cell (6 bits)
   } eLCD_Commands;
 
 typedef unsigned char byte;
@@ -62,7 +71,8 @@ typedef unsigned long int ulong;
 // note: LCD_Init initializes the timer!
 void LCD_Init (void);
 void LCD_Busy(void); //Block until LCD is accepting input
-void LCD_Inst (unsigned char val);
+void LCD_Inst_Delay (byte val, byte ms);
+void LCD_Inst (byte  val);
 void LCD_Data (unsigned char val);
 void LCD_Addr (unsigned char addr);
 void LCD_AddrXY (unsigned char ix, unsigned char iy);

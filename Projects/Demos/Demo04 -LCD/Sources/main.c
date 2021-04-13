@@ -17,6 +17,7 @@
 #include "swled.h"
 #include "timer.h"
 #include "segs.h"
+#include "lcd.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // Local Prototypes
@@ -102,6 +103,8 @@ void main(void)
       { //Update display with count
         // Use LEDs to display 3 lsb on count
         SWL_SetLEDs(counter % 8);
+        LCD_AddrXY(3,19); //Bottom right
+        LCD_Data(counter);
         SEG_16H(counter,0);
         SEG_16D(counter++,1);
       }
