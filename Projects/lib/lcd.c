@@ -18,13 +18,15 @@
 void LCD_Init (void)
 {
   //Initial state of portH and portK pins
+  DDRH = 0xFF;
+  DDRK |= 0x07;
   LCD_EDown; //Idle state
   LCD_RWDown;
   LCD_RSDown;
   //Just like the algorithm in the part manual (see notes)
   //Wait for stable power, interface boot, then
   //Send first initialization Commands
-  LCD_Inst_Delay(eLCD_Setup,50);
+  LCD_Inst_Delay(eLCD_Setup,100);
   //Wait for at least 4.1, then strobe
   LCD_Inst_Delay(eLCD_Setup, 15);
   //At least 100 microseconds (very conservative)
@@ -32,10 +34,9 @@ void LCD_Init (void)
   LCD_Inst_Delay(eLCD_Setup, LCD_INST_DELAY_DEFAULT);
   //This got tedious, so I wrote a busy flag-less version
   //(Theoretically, my busy flag should now be available)
-  LCD_Inst_Delay(eLCD_Setup, LCD_INST_DELAY_DEFAULT);// We mean it as a command this time
-  // LCD_Inst_Delay(eLCD_Off, LCD_INST_DELAY_DEFAULT);
-  LCD_Inst_Delay(eLCD_Clear, LCD_INST_DELAY_DEFAULT);
-  LCD_Inst_Delay(eLCD_Entry_LtoR_NoShift, LCD_INST_DELAY_DEFAULT);
+  LCD_Inst(eLCD_Setup);// We mean it as a command this time
+  LCD_Inst(eLCD_Clear);
+  LCD_Inst(eLCD_Entry_LtoR_NoShift);
   //AFter this, manual says we can use the busy flag.  No more delays.
 }
 
@@ -63,6 +64,9 @@ void LCD_Busy(void) //Block until LCD is accepting input
 void LCD_Inst_Delay (byte val, byte ms)
 {
   TMR_Sleep(ms); //Wait specified
+  //Set data direction
+  DDRH = 0xFF;
+  DDRK &= 0x03;
   LCD_RWDown;  //Writing
   LCD_RSDown; //Command
 
@@ -70,6 +74,7 @@ void LCD_Inst_Delay (byte val, byte ms)
 
   //Strobe Enable line to execute
   LCD_EUp;
+  LCD_MicroDelay;
   LCD_EDown;
 }
 
@@ -85,6 +90,7 @@ void LCD_Inst (byte val)
 
   //Strobe Enable line to execute
   LCD_EUp;
+  LCD_MicroDelay;
   LCD_EDown;
 }
 
@@ -99,6 +105,7 @@ void LCD_Data (byte val)
 
   //Strobe the enable to latch data
   LCD_EUp;
+  LCD_MicroDelay;
   LCD_EDown;
 }
 
@@ -106,7 +113,7 @@ void LCD_Data (byte val)
 void LCD_Addr (byte addr)
 {
   //Ensure in range value with modulus:
-  addr %= (LCD_COLS * LCD_ROWS);
+  //addr %= (LCD_COLS * LCD_ROWS);
   LCD_Inst(eLCD_Set_DDAddr_Pfx | addr);
 }
 
@@ -115,8 +122,8 @@ void LCD_Addr (byte addr)
 void LCD_AddrXY (byte row, byte col)
 {
   //Sanitize input using modulus
-  row %= LCD_ROWS;
-  col %= LCD_COLS;
+  //row %= LCD_ROWS;
+  //col %= LCD_COLS;
   LCD_Addr(row * LCD_COLS + col);
 }
 

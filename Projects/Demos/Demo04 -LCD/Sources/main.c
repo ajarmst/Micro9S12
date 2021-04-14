@@ -103,8 +103,11 @@ void main(void)
       { //Update display with count
         // Use LEDs to display 3 lsb on count
         SWL_SetLEDs(counter % 8);
-        LCD_AddrXY(3,19); //Bottom right
-        LCD_Data(counter);
+        LCD_Data('A');
+        LCD_Addr(0); //Top left
+        LCD_Data('a' + counter); //ASCII offset trick.    
+        LCD_AddrXY(1,5);  
+        LCD_Data('0' + counter);
         SEG_16H(counter,0);
         SEG_16D(counter++,1);
       }

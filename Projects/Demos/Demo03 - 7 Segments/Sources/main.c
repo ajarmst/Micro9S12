@@ -47,15 +47,15 @@ void main(void)
   /////////////////////////////////////////////////////////////////////////////
 
   PLL_To20MHz();
-  configureSwitchesLEDs();
+  SWL_Init();
   TMR_Init(eTMR_Prescale_128, 0, 0, eTMR_Pin_Toggle);
-  SEGS_Init();
+  SEG_Init();
 
   /////////////////////////////////////////////////////////////////////////////
   // main program loop
   /////////////////////////////////////////////////////////////////////////////
 
-  toggleLEDs(eRed | eYellow | eGreen);
+  SWL_ToggleLEDs(eRed | eYellow | eGreen);
   TMR_Sleep(1000);
 
   // clear pending flag (may or may not be set)
@@ -77,19 +77,19 @@ void main(void)
       TC0 = TC0 + 15625;
 
       // If a button is pressed, don't do seg update
-      if (getSwitches())
+      if (SWL_GetSwitches())
         {
           //Left is clear, Middle is animate
-          switch(getSwitches())
+          switch(SWL_GetSwitches())
             {
             case eLeft:
-              SEGS_ClearAll();
+              SEG_ClearAll();
               break;
             case eMiddle:
-              stateD = SEGS_AnimateDigit(0,SEGS_Snake,stateD,0);
+              stateD = SEG_AnimateDigit(0,SEG_Snake,stateD,0);
               break;
             case eRight:
-              stateA = SEGS_AnimateAll(SEGS_All_ClockWise, stateA,0);
+              stateA = SEG_AnimateAll(SEG_All_ClockWise, stateA,0);
               break;
             case eMiddle | eLeft: //Both buttons simultaneously
               counter = 0;
@@ -99,9 +99,9 @@ void main(void)
       else
         { //Update display with count
           // Use LEDs to display 3 lsb on count
-          setLEDs(counter % 8);
-          SEGS_16H(counter,0);
-          SEGS_16D(counter++,1);
+          SWL_SetLEDs(counter % 8);
+          SEG_16H(counter,0);
+          SEG_16D(counter++,1);
         }
     }
 }
