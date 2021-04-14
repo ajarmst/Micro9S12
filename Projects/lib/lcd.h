@@ -77,8 +77,7 @@ void LCD_Data (byte val);
 void LCD_Addr (byte addr);
 void LCD_AddrXY (byte row, byte col);
 void LCD_String (char const * straddr);
-void LCD_StringXY (unsigned char ix, unsigned char iy,
-                char const * const straddr);
+void LCD_StringXY ( byte row, byte col, char szaddr[]);
 void LCD_DispControl (unsigned char curon, unsigned char blinkon);
 void LCD_Clear (void);
 void LCD_Home (void);

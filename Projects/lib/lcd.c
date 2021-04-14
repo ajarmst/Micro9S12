@@ -121,53 +121,68 @@ void LCD_Addr (byte addr)
 //This is the naive version. Discuss why it doesn't work
 void LCD_AddrXY (byte row, byte col)
 {
+  byte addr = 0;
   //Sanitize input using modulus
   //row %= LCD_ROWS;
   //col %= LCD_COLS;
-  LCD_Addr(row * LCD_COLS + col);
+
+  //Start with offset to first cell on that row
+  switch(row)
+    {
+    case 0: addr = 0x00; break;
+    case 1: addr = 0x40; break;
+    case 2: addr = 0x14; break;
+    case 3: addr = 0x54; break;
+    }
+  //Add the column number to the offset to get the cell
+  addr += col;
+  LCD_Addr(addr);
 }
 
-void LCD_String (char const * straddr)
+void LCD_String (char szaddr[])
+{
+  int curr = 0; //Position counter
+  while(szaddr[curr])
+    LCD_Data(szaddr[curr++]);
+}
+
+void LCD_StringXY ( byte row, byte col, char szaddr[])
+{
+  LCD_AddrXY(row,col);
+  LCD_String(szaddr);
+}
+
+void LCD_DispControl (unsigned char curon, unsigned char blinkon)
 {
 
 }
 
-  void LCD_StringXY (unsigned char ix, unsigned char iy, char const * const straddr)
-  {
+void LCD_Clear (void)
+{
+  LCD_Inst(eLCD_Clear);
+}
 
-  }
+void LCD_Home (void)
+{
+  LCD_Inst(eLCD_Home);
+}
 
-  void LCD_DispControl (unsigned char curon, unsigned char blinkon)
-  {
+void LCD_ShiftL (void)
+{
 
-  }
+}
 
-  void LCD_Clear (void)
-  {
+void LCD_ShiftR (void)
+{
 
-  }
+}
 
-  void LCD_Home (void)
-  {
+void LCD_CGAddr (unsigned char addr)
+{
 
-  }
+}
 
-  void LCD_ShiftL (void)
-  {
+void LCD_CGChar (unsigned char cgAddr, unsigned char const * const cgData)
+{
 
-  }
-
-  void LCD_ShiftR (void)
-  {
-
-  }
-
-  void LCD_CGAddr (unsigned char addr)
-  {
-
-  }
-
-  void LCD_CGChar (unsigned char cgAddr, unsigned char const * const cgData)
-  {
-
-  }
+}
