@@ -32,12 +32,52 @@ void LCD_Init (void)
   //At least 100 microseconds (very conservative)
   //One last strobe
   LCD_Inst_Delay(eLCD_Setup, LCD_INST_DELAY_DEFAULT);
-  //This got tedious, so I wrote a busy flag-less version
+
   //(Theoretically, my busy flag should now be available)
   LCD_Inst(eLCD_Setup);// We mean it as a command this time
   LCD_Inst(eLCD_Clear);
-  LCD_Inst(eLCD_Entry_LtoR_NoShift);
+  LCD_Inst(eLCD_Entry_Mode_PFX
+           | eLCD_EM_LtoR
+           | ~eLCD_EM_Shift_Enabled);
   //AFter this, manual says we can use the busy flag.  No more delays.
+}
+
+//Simon's variant of above. Ported for some debugging
+void LCD_Init_Simon (void)
+{
+  // use the timer for delays, not assembly delays
+  //Timer_Init (20000000, Timer_Prescale_32, 0, 0, Timer_Pin_Disco); // 1.6us ticks
+
+  PTH = 0x38;       // Function Set = 8 bit i.f., 2 line, 5 * 7
+
+  LCD_EDown;        // not enabled
+  LCD_RWDown;       // writing
+  LCD_RSDown;       // command
+
+  DDRK |= (0x07);     // set port K0:2 as outputs
+
+  // all pins now are low
+  // e could have been running a little high
+  // cause delay to allow LCD to get it together
+  // spec says 40ms after Vcc > 2.7V, but seems to need much longer
+  (void)TMR_Sleep (100);
+
+  // once
+  LCD_EUp;
+  LCD_EDown;
+  (void)TMR_Sleep (15);
+
+  // twice
+  LCD_EUp;
+  LCD_EDown;
+  (void)TMR_Sleep (1);
+
+  // busy flag valid now
+  // 3rd time, after busy has completed (init)
+  LCD_Inst (0x38);
+  LCD_Inst (0x0c);     // Disp Control = Disp On, no cursor, no blink
+  LCD_Inst (0x01);     // Clear Disp
+  LCD_Inst (0x06);     // Entry Mode Set = inc + no disp shift
 }
 
 void LCD_Busy(void) //Block until LCD is accepting input
@@ -64,9 +104,7 @@ void LCD_Busy(void) //Block until LCD is accepting input
 void LCD_Inst_Delay (byte val, byte ms)
 {
   TMR_Sleep(ms); //Wait specified
-  //Set data direction
-  DDRH = 0xFF;
-  DDRK &= 0x03;
+
   LCD_RWDown;  //Writing
   LCD_RSDown; //Command
 
@@ -114,7 +152,7 @@ void LCD_Addr (byte addr)
 {
   //Ensure in range value with modulus:
   //addr %= (LCD_COLS * LCD_ROWS);
-  LCD_Inst(eLCD_Set_DDAddr_Pfx | addr);
+  LCD_Inst(eLCD_Set_DDAddr_PFX | addr);
 }
 
 //Go to specified location (inferred from col,row) 0,0 is top left

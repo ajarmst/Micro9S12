@@ -53,11 +53,24 @@ typedef enum eLCD_Commands
   {
     eLCD_Setup = 0x38, //Function set: DataLength 1 byte; 4 Lines, font 0
     eLCD_Off = 0x0C,
-    eLCD_Home = 0x02,
     eLCD_Clear = 0x01,
-    eLCD_Entry_LtoR_NoShift = 0x06,
-    eLCD_Set_DDAddr_Pfx = 0x80, //Or with address cell (7 bits)
-    eLCD_Set_CGAddr_Pfx = 0x40 //Or with address cell (6 bits)
+    eLCD_Home = 0x02,
+    //
+    eLCD_Entry_Mode_PFX = 0x04,
+    eLCD_EM_LtoR = 0x02,
+    eLCD_EM_Shift_Enabled = 0x01,
+    //
+    eLCD_Display_PFX = 0x08,
+    eLCD_DP_Display_On = 0x04,
+    eLCD_DP_Cursor_Visible = 0x02,
+    eLCD_DP_Cursor_Blink = 0x01,
+    //
+    eLCD_CursorShift_PFX = 0x08,
+    eLCD_CS_Shift_Display = 0x04,
+    eLCD_CS__RtoL = 0x02,
+
+    eLCD_Set_DDAddr_PFX = 0x80, //Or with address cell (7 bits)
+    eLCD_Set_CGAddr_PFX = 0x40 //Or with address cell (6 bits)
   } eLCD_Commands;
 
 typedef unsigned char byte;
@@ -70,6 +83,7 @@ typedef unsigned long int ulong;
 
 // note: LCD_Init initializes the timer!
 void LCD_Init (void);
+void LCD_Init_Simon (void); // For debugging
 void LCD_Busy(void); //Block until LCD is accepting input
 void LCD_Inst_Delay (byte val, byte ms);
 void LCD_Inst (byte  val);

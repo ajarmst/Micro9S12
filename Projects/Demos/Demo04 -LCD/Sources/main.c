@@ -60,7 +60,11 @@ void main(void)
 
   SWL_ToggleLEDs(eRed | eYellow | eGreen);
   TMR_Sleep(1000);
-
+  //Turn on das blinkencursor
+  LCD_Inst(eLCD_Display_PFX
+           | eLCD_DP_Display_On
+           | eLCD_DP_Cursor_Visible
+           | eLCD_DP_Cursor_Blink);
   // clear pending flag (may or may not be set)
   TFLG1 = 1;
 
@@ -70,13 +74,13 @@ void main(void)
   // done! timer is armed to go off on chan0 100ms from now!
 
   for (;;)
-  {
-    // wait for TC0 event
-    while (!TFLG1_C0F) // this bit goes to 1  when flag triggers
-      ; //Remember that while requires a semi
-    // clear pending OC0 flag  (so the while loop above resets)
-    TFLG1 = 1;
-    // rearm for another 100ms
+    {
+      // wait for TC0 event
+      while (!TFLG1_C0F) // this bit goes to 1  when flag triggers
+        ; //Remember that while requires a semi
+      // clear pending OC0 flag  (so the while loop above resets)
+      TFLG1 = 1;
+// rearm for another 100ms
     TC0 = TC0 + 15625;
 
     // If a button is pressed, don't do seg update
@@ -85,8 +89,8 @@ void main(void)
         //Left is clear, Middle is animate
         switch(SWL_GetSwitches())
           {
-          case eLeft:
-            SEG_ClearAll();
+            case eLeft:
+              SEG_ClearAll();
             break;
           case eMiddle:
             stateD = SEG_AnimateDigit(0,SEG_Snake,stateD,0);
@@ -103,11 +107,12 @@ void main(void)
       { //Update display with count
         // Use LEDs to display 3 lsb on count
         SWL_SetLEDs(counter % 8);
-        LCD_Data('A');
-        LCD_Addr(0); //Top left
-        LCD_Data('a' + counter); //ASCII offset trick.    
-        LCD_AddrXY(1,5);  
-        LCD_Data('0' + counter);
+        if (!(counter % 8)){
+          //LCD_Addr(0); //Top left
+          LCD_Data('a' + (counter/8)%26); //ASCII offset trick.
+          //LCD_AddrXY(3,19);
+          //LCD_Data('0' + (counter/8)%10);
+        }
         SEG_16H(counter,0);
         SEG_16D(counter++,1);
       }
