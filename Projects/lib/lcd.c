@@ -150,8 +150,6 @@ void LCD_Data (byte val)
 //Move to specified location (actual index)
 void LCD_Addr (byte addr)
 {
-  //Ensure in range value with modulus:
-  //addr %= (LCD_COLS * LCD_ROWS);
   LCD_Inst(eLCD_Set_DDAddr_PFX | addr);
 }
 
@@ -161,8 +159,8 @@ void LCD_AddrXY (byte row, byte col)
 {
   byte addr = 0;
   //Sanitize input using modulus
-  //row %= LCD_ROWS;
-  //col %= LCD_COLS;
+  row %= LCD_ROWS;
+  col %= LCD_COLS;
 
   //Start with offset to first cell on that row
   switch(row)
@@ -180,11 +178,11 @@ void LCD_AddrXY (byte row, byte col)
 void LCD_String (char szaddr[])
 {
   int curr = 0; //Position counter
-  while(szaddr[curr])
+  while(szaddr[curr] && curr < 20)
     LCD_Data(szaddr[curr++]);
 }
 
-void LCD_StringXY ( byte row, byte col, char szaddr[])
+void LCD_StringRC ( byte row, byte col, char szaddr[])
 {
   LCD_AddrXY(row,col);
   LCD_String(szaddr);
@@ -192,7 +190,10 @@ void LCD_StringXY ( byte row, byte col, char szaddr[])
 
 void LCD_DispControl (unsigned char curon, unsigned char blinkon)
 {
-
+  LCD_Inst(eLCD_Display_PFX
+           | eLCD_DP_Display_On
+           | curon ? eLCD_DP_Cursor_Visible : 0
+           | blinkon ? eLCD_DP_Cursor_Blink : 0);
 }
 
 void LCD_Clear (void)
@@ -205,14 +206,27 @@ void LCD_Home (void)
   LCD_Inst(eLCD_Home);
 }
 
-void LCD_ShiftL (void)
-{
+//Shift count spaces in direction (true is left)
+//Pause is number of ms between each shift
+void LCD_Shift (byte direction, byte count, byte pause)
+{  // Turn on shifting
+  int i = 0;
+  LCD_Inst(eLCD_Entry_Mode_PFX
+           | eLCD_EM_LtoR
+           | eLCD_EM_Shift_Enabled);
 
-}
-
-void LCD_ShiftR (void)
-{
-
+// Shift 
+  for (i = 0; i < count; ++i)
+  {   
+    LCD_Inst(eLCD_CursorShift_PFX
+   | eLCD_CS_Shift_Display
+   | direction ? eLCD_CS_RtoL : 0); 
+   TMR_Sleep(pause);
+  }
+  // Turn off shifting
+  LCD_Inst(eLCD_Entry_Mode_PFX
+           | eLCD_EM_LtoR
+           | ~eLCD_EM_Shift_Enabled);
 }
 
 void LCD_CGAddr (unsigned char addr)

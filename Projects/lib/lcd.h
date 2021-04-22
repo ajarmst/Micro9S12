@@ -65,9 +65,9 @@ typedef enum eLCD_Commands
     eLCD_DP_Cursor_Visible = 0x02,
     eLCD_DP_Cursor_Blink = 0x01,
     //
-    eLCD_CursorShift_PFX = 0x08,
-    eLCD_CS_Shift_Display = 0x04,
-    eLCD_CS__RtoL = 0x02,
+    eLCD_CursorShift_PFX = 0x10,
+    eLCD_CS_Shift_Display = 0x08,
+    eLCD_CS_RtoL = 0x04,
 
     eLCD_Set_DDAddr_PFX = 0x80, //Or with address cell (7 bits)
     eLCD_Set_CGAddr_PFX = 0x40 //Or with address cell (6 bits)
@@ -89,14 +89,13 @@ void LCD_Inst_Delay (byte val, byte ms);
 void LCD_Inst (byte  val);
 void LCD_Data (byte val);
 void LCD_Addr (byte addr);
-void LCD_AddrXY (byte row, byte col);
+void LCD_AddrRC (byte row, byte col);
 void LCD_String (char const * straddr);
-void LCD_StringXY ( byte row, byte col, char szaddr[]);
+void LCD_StringRC ( byte row, byte col, char szaddr[]);
 void LCD_DispControl (unsigned char curon, unsigned char blinkon);
 void LCD_Clear (void);
 void LCD_Home (void);
-void LCD_ShiftL (void);
-void LCD_ShiftR (void);
+void LCD_Shift (byte direction, byte count, byte pause);
 
 void LCD_CGAddr (unsigned char addr);
 void LCD_CGChar (unsigned char cgAddr, unsigned char const * const cgData);
