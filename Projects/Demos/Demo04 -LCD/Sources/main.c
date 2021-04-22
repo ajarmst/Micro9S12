@@ -40,6 +40,7 @@ void main(void)
   uint counter = 0;
   int stateD = 0; //For animation
   int stateA = 0; // ditto
+  char szBuffer[256]; // Scratch buffer for sending strings to LCD
   // main entry point
   _DISABLE_COP();
   EnableInterrupts;
@@ -61,10 +62,8 @@ void main(void)
   SWL_ToggleLEDs(eRed | eYellow | eGreen);
   TMR_Sleep(1000);
   //Turn on das blinkencursor
-  LCD_Inst(eLCD_Display_PFX
-           | eLCD_DP_Display_On
-           | eLCD_DP_Cursor_Visible
-           | eLCD_DP_Cursor_Blink);
+  LCD_DispControl(42,13);
+
   // clear pending flag (may or may not be set)
   TFLG1 = 1;
 
@@ -87,9 +86,9 @@ void main(void)
     if (SWL_GetSwitches())
       {
         //Left is clear, Middle is animate
-        switch(SWL_GetSwitches())
+        switch(SWL_GetSwitchesDelay(100))
           {
-            case eLeft:
+          case eLeft:
               SEG_ClearAll();
             break;
           case eMiddle:
@@ -100,6 +99,21 @@ void main(void)
             break;
           case eMiddle | eLeft: //Both buttons simultaneously
             counter = 0;
+            //LCD_Shift(1,20,1000);
+            break;
+          case eUp:
+            LCD_StringRC(0,0,"I'm not a bomb!");
+            LCD_StringRC(1,0,"Just a harmless science project!");
+            break;
+          case eDown:
+            sprintf(szBuffer,"%s: %6d","Counter",counter); //Create string from format
+            LCD_StringRC(3,2,szBuffer);
+            break;
+          case eUp | eDown:
+            LCD_Clear();
+            break;
+          case eMiddle | eRight:
+            //LCD_Shift(0,20,1000);
             break;
           }
       }
@@ -108,10 +122,8 @@ void main(void)
         // Use LEDs to display 3 lsb on count
         SWL_SetLEDs(counter % 8);
         if (!(counter % 8)){
-          //LCD_Addr(0); //Top left
-          LCD_Data('a' + (counter/8)%26); //ASCII offset trick.
-          //LCD_AddrXY(3,19);
-          //LCD_Data('0' + (counter/8)%10);
+          LCD_AddrXY(0,0); //Top left
+          LCD_Data('0' + (counter/8)%10); //ASCII offset trick.
         }
         SEG_16H(counter,0);
         SEG_16D(counter++,1);

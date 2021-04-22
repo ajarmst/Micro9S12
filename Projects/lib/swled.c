@@ -42,10 +42,10 @@ byte SWL_GetSwitches(void) {
 //Uses timer, assumes it is set up.
 byte SWL_GetSwitchesDelay(byte ms) {
   // return switch state, masked.
-  byte state = PT1AD1 & 0x1F; //initial read
+  byte state = SWL_GetSwitches(); //initial read
   //Wait for argument ms;
   TMR_Sleep(ms);
-  return PT1AD1 & state; //Only switches that are 1 at beginning and after ms
+  return SWL_GetSwitches() & state; //Only switches that are 1 at beginning and after ms
 }
 
 // Manipulate all 3 at once
