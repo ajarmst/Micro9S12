@@ -28,6 +28,10 @@ void SWL_Init(void)
   PT1AD1 &= 0x1F;
   DDR1AD1 = 0xE0;
   ATD1DIEN1 |= 0x1F;
+
+  //Port should be set up. Shut off
+  //the LEDs if they're on for some reason
+  SWL_SetLEDs(0);
 }
 
 //Return the current state of all 5 switches
@@ -50,11 +54,11 @@ byte SWL_GetSwitchesDelay(byte ms) {
 
 // Manipulate all 3 at once
 void  SWL_SetLEDs(uint mask){
-  int inState, outState;
+  // int inState, outState;
   SWL_ClearLEDs();
-  inState = PT1AD1;
-  mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move
-  outState = PT1AD1 |= mask;
+  //inState = PT1AD1;
+  //mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move
+  PT1AD1 |= mask;
 }
 
 // turn off all LEDs

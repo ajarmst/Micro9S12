@@ -40,6 +40,8 @@ void LCD_Init (void)
            | eLCD_EM_LtoR
            | ~eLCD_EM_Shift_Enabled);
   //AFter this, manual says we can use the busy flag.  No more delays.
+  //Clear the display in case there's something lurking
+  LCD_Clear();
 }
 
 //Simon's variant of above. Ported for some debugging
@@ -155,7 +157,7 @@ void LCD_Addr (byte addr)
 
 //Go to specified location (inferred from col,row) 0,0 is top left
 //This is the naive version. Discuss why it doesn't work
-void LCD_AddrXY (byte row, byte col)
+void LCD_AddrRC (byte row, byte col)
 {
   byte addr = 0;
   //Sanitize input using modulus
@@ -184,7 +186,7 @@ void LCD_String (char szaddr[])
 
 void LCD_StringRC ( byte row, byte col, char szaddr[])
 {
-  LCD_AddrXY(row,col);
+  LCD_AddrRC(row,col);
   LCD_String(szaddr);
 }
 
@@ -215,14 +217,14 @@ void LCD_Shift (byte direction, byte count, byte pause)
            | eLCD_EM_LtoR
            | eLCD_EM_Shift_Enabled);
 
-// Shift 
+// Shift
   for (i = 0; i < count; ++i)
-  {   
-    LCD_Inst(eLCD_CursorShift_PFX
-   | eLCD_CS_Shift_Display
-   | direction ? eLCD_CS_RtoL : 0); 
-   TMR_Sleep(pause);
-  }
+    {
+      LCD_Inst(eLCD_CursorShift_PFX
+               | eLCD_CS_Shift_Display
+               | direction ? eLCD_CS_RtoL : 0);
+      TMR_Sleep(pause);
+    }
   // Turn off shifting
   LCD_Inst(eLCD_Entry_Mode_PFX
            | eLCD_EM_LtoR

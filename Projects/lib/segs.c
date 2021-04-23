@@ -26,6 +26,9 @@ const int SEG_All_ClockWise[] = {16, 0x00C0, 0x01C0, 0x02C0, 0x03C0,
     PORTA |= 0x03; // Set Port Pins high (write pin should idle high)
     DDRA |= 0x03; //Configure as output
     DDRB |= 0xFF; //Configure as output
+    
+    //Blank all 8 in case old state is latched
+    SEG_ClearAll();
   }
 
 // show HEX decoding (changes all of display to HEX, w/wo dp)
