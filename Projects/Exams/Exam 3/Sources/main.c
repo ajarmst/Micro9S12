@@ -41,6 +41,7 @@ void main(void)
   int barlength = 0;
   uint counter = 0;
   int frozen = 0;
+
   double ratio = 0;
   char szBuffer[256] = {0}; // Scratch buffer for sending strings to LCD
   char szBar[256] = {0};
