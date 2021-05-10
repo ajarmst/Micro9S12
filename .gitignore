@@ -70,3 +70,7 @@ dkms.conf
 *.h~
 
 *.xpr
+
+Projects/.DS_Store
+
+.DS_Store
