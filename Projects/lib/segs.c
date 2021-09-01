@@ -124,7 +124,8 @@ void SEG_16D (uint Value, byte Line)
       }
 }
 
-// show the 8-bit value starting on the digit as Addr (0-6)
+// show the 8-bit value starting on the digit as Addr (0-6)     
+//FIXME: Swap order of arguments of this
 void SEG_8H (byte Addr, byte Value)
 {
   //Valid Addr?
@@ -132,7 +133,9 @@ void SEG_8H (byte Addr, byte Value)
   SEG_Normal(Addr, Value >> 4, 0);
   SEG_Normal(Addr + 1, Value & 0x0F, 0);
 }
-// show the 8-bit value starting on the digit as Addr (0-6)
+
+// show the 8-bit value starting on the digit as Addr (0-6) 
+//FIXME: Swap order of arguments of this
 void SEG_8D (byte Addr, byte Value)
 {
   //Valid Addr?

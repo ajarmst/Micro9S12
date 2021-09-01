@@ -39,11 +39,17 @@ void main(void)
   //Variables
   int i = 0;
   long counter = 0;
+  long anicount = 0; //counter for animation
   int blank = 0; // Blank 7Segs
   long wait = 0; // counter for non-busy wait
+  int rate = 300; //ticks per frame for animation
+  int offset = 0; //number of characters offset for animation
+  int oldoffset = -1;
 
   char szBuffer[256] = {0}; // Scratch buffer for sending strings to LCD
-  char szBar[256] = {0};
+  char const szCourse[] = "CMPE2250";
+  char const * p = 0; //Pointer for string copying
+
   // main entry point
   _DISABLE_COP();
   EnableInterrupts;
@@ -59,7 +65,6 @@ void main(void)
   LCD_Init_Simon();
 
   LCD_StringRC(0,0,"AJ Armstrong");
-  LCD_StringRC(1,12,"CMPE2250");
   // clear pending flag (may or may not be set)
   TFLG1 = 1;
 
@@ -79,11 +84,29 @@ void main(void)
     TFLG1 = 1;
     // rearm for another 1.0 ms
     TC0 = TC0 + (int)(625*1.0);
+
+    //Warning! h4x0r code!  Try to figure it out.
+    offset = (anicount++/rate)%24;
+    offset = offset > 12 ? 24 - offset : offset;
+    if (offset != oldoffset)
+      { oldoffset = offset;
+        strncpy(szBuffer,"                         ",20);
+        p = szCourse;
+        do
+          {
+            szBuffer[offset++] = *(p++);
+          }
+        while(*p); //Do while so final 0 doesn't copy
+        szBuffer[20] = 0;  //Just in case
+        LCD_StringRC(3,0,szBuffer);
+      }
+
     if(blank)
       SEG_ClearAll();
-    else//{
+    else {
           SEG_16D(counter++/1000, 0);
-          //SEG_16D(counter/100, 1); }
+          SEG_Normal(7,(counter/100)%10,0);
+    }
     //Switch handler
 
     switch(SWL_GetSwitches())
