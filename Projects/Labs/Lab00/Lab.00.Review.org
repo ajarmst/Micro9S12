@@ -52,7 +52,7 @@ had to resort to some functions you didn't write or don't fully
 understand---please speak to your instructor. You're probably not quite
 ready for the work of this course, and we need to discuss how to fix that.
 
-/Notes: /
+/Notes:/
 
 - Remember that your timer (the hardware you count ticks with) is different
   from your counter (the variable that you keep track of how many ticks have
@@ -67,4 +67,31 @@ ready for the work of this course, and we need to discuss how to fix that.
   generate or modify a string in memory (using, e.g., =snprintf= or =strncpy=),
   than it is to do anything in the LCD.
 - Of course, if you are going to be manipulating strings, remember to keep
-  track of your null-terminator.
+  track of your zero-terminator.
+
+** Tier 3
+
+Modify the program above to add (or change) the following features. All
+other features of the previous tier(s) should remain intact.
+
+1. Modify the /lower/ 7-seg register's behaviour so that the tenths of a
+   second counter continues, but replace the three (currently blank)
+   leftmost digits with the characters ~ds=~ (for "decisecond equals"), or the
+   closest facsimile to the characters you can with only seven segments.
+2. Change the behaviour of the /top/ button to no longer clear the count, but
+   to act as a sort of /shift/ key.  If it is pressed or held on it's own,
+   nothing happens.  However, if it is held while the /bottom/ button is being
+   held, the seconds count will still blank, but the count will continue in
+   background. For example, if the current count is 238 seconds, and bottom
+   button is held for 10 seconds, it would ordinarily continue from 239
+   seconds when released.  However, if the top button is held at the same
+   time, it would restart at 248 seconds.
+3. The three buttons operating the three LEDs should no longer merely
+   illuminate them while held, but toggle them exactly once if the button is
+   pressed.
+
+
+This level isn't substantially more difficult than tier 2, but should offer
+some practice and check some subtleties of your control of interactions with
+the board.  If you can complete this and understand all of your code, you
+should be confident in your skills.
