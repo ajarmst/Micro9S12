@@ -1,0 +1,70 @@
+** Tier 1
+
+Create a program that has the following features:
+
+1. On the upper 7-segment register, display an ascending count from 0,
+  incrementing once per second.
+2. The /left/ button should illuminate the /red/ (leftmost) LED when held.
+3. The /middle/ button should illuminate the /yellow/ (middle) LED when held.
+4. The /right/ button should illuminate the /green/ (rightmost) LED when held.
+5. The /top/ button should reset the seconds count to 0 when depressed.
+5. On the first line of the LCD, write your full name, /left-justified/.
+6. On the fourth line of the LCD, write the name of this course, =CMPE1250=,
+   /right-justified/.
+
+It is expected that anyone who successfully completed the prerequisite
+course should already have libraries to allow them to do this exercise in
+under an hour. If you struggle at all with this, please let your instructor
+know. We may want to work with you to help you ensure you are prepared for
+this course.
+
+** Tier 2
+
+Modify the program above to add (or change) the following features. All
+other features of the previous tier(s) should remain intact.
+
+1. On the /lower/ 7-segment register, in the rightmost 7-seg display (/only/),
+   display the /number of deciseconds/ (1 ds = 0.1 second) in the current
+   second. In other words, the rightmost 7-seg should display a count from
+   0-9 for every second shown in the upper register.
+2. The remaining three leftmost 7-segs in the lower register should remain
+   blank.
+3. The =CMPE1250= on the fourth row of the LCD will no longer be stationary.
+   Have it bounce back-and-forth between the left and right sides at a rate
+   slow enough for you to be able to read it on the LCD (I found about one
+   character per 250 /ms/ worked fairly well).
+4. When the /bottom/ button is held, the 7-segment display will be blanked,
+   and the time count suspended.  When the button is released, the seconds
+   count will resume /from the value it was at when the button was depressed/.
+   Note that your LCD animation must continue to cycle un-interrupted while
+   the 7-seg display is blanked and the time count is suspended.
+
+This tier is significantly more challenging. Although few new features from
+your libraries are required, significantly more programming skill is
+required for the background logic. If you can complete this handily, you're
+probably ready for this course. If you had to struggle a bit or talk it
+through---but finished all the functionality---you probably needed this
+refresher, but a little time tweaking your libraries should set you up for
+success.
+
+However, if you were unable to complete significant parts of this tier---or
+had to resort to some functions you didn't write or don't fully
+understand---please speak to your instructor. You're probably not quite
+ready for the work of this course, and we need to discuss how to fix that.
+
+/Notes: /
+
+- Remember that your timer (the hardware you count ticks with) is different
+  from your counter (the variable that you keep track of how many ticks have
+  happened). You can have things happening (or not) at different rates by
+  using different counters and deciding when to increment them (or not) each
+  tick.
+- Your LCD is frustratingly slow. Depending on your timer settings, you'll
+  have to be careful how you manage updating the display. You might not have
+  time to do things like erase characters and then re-write them instead of
+  just over-writing them. You definitely don't have time to do things like
+  update the LCD every millisecond. Remember that it's much faster to
+  generate or modify a string in memory (using, e.g., =snprintf= or =strncpy=),
+  than it is to do anything in the LCD.
+- Of course, if you are going to be manipulating strings, remember to keep
+  track of your null-terminator.

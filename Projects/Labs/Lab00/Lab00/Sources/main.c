@@ -93,9 +93,7 @@ void main(void)
         strncpy(szBuffer,"                         ",20);
         p = szCourse;
         do
-          {
-            szBuffer[offset++] = *(p++);
-          }
+          szBuffer[offset++] = *(p++);
         while(*p); //Do while so final 0 doesn't copy
         szBuffer[20] = 0;  //Just in case
         LCD_StringRC(3,0,szBuffer);
@@ -103,10 +101,10 @@ void main(void)
 
     if(blank)
       SEG_ClearAll();
-    else {
-          SEG_16D(counter++/1000, 0);
-          SEG_Normal(7,(counter/100)%10,0);
-    }
+    else
+      { SEG_16D(counter++/1000, 0);
+        SEG_Normal(7,(counter/100)%10,0);
+      }
     //Switch handler
 
     switch(SWL_GetSwitches())
