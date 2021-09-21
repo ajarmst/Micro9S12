@@ -37,6 +37,9 @@ int TMR_Init (int prescale,
   //Use vhannel 0
   TIOS |= 0b00000001;
 
+  //Enable interrupts?
+  if (enableInt) TIE_C0I = 1;
+
   //Set up pinaction
   TCTL2_OL0 = pinAction & 0b00000001;
   TCTL2_OM0 = (pinAction & 0b00000010) ? 1 : 0;
