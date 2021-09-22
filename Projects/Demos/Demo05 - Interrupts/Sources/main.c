@@ -183,6 +183,5 @@ interrupt VectorNumber_Vportj void IntJ (void)
        TIE_C0I = 0; 
        TIE_C7I = 0;
        paused = 1;
-    PIFJ = PIFJ_PIFJ1_MASK; //Ack by clearing THAT BIT ONLY
   }
 }
