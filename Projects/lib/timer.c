@@ -102,7 +102,7 @@ int TMR_Sleep (unsigned int ms)
     //Set up timer on channel 6;
     TIOS |= 0b01000000;
     //No changes to output pins
-    TCTL1_OL6 = 1;   //Change to one for toggling on pin18 (troubleshoot)
+    TCTL1_OL6 = 1;   //Change to one for toggling on pin17 (troubleshoot)
     TCTL1_OM6 = 0;
 
     //Time to start our busy waiting
@@ -121,9 +121,10 @@ int TMR_Sleep (unsigned int ms)
 
     //Clear Flag for ch 6
     TFLG1 |= 0b01000000;
-    //set full duration timer
+    //set remaining duration timer
     TC6 = TCNT + remainingCycles;
     while(!TFLG1_C6F); //Busy wait
 
-      return eTMR_Success;
+    //All done
+    return eTMR_Success;
 }
