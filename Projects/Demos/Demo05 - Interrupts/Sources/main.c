@@ -138,6 +138,7 @@ interrupt VectorNumber_Vtimch0 void IOC0 (void)
   TFLG1 = TFLG1_C0F_MASK; //Ack interrupt
   TC0 = TC0 + 62500; //Rearm for next event
   SWL_ToggleLEDs(eRed); //Toggle the Red LED
+  SWL_ToggleLEDs(eGreen); //Toggle the Green LED
 }
 
 //Timer Channel 1 Interrupts (every 43 ms)
@@ -146,6 +147,7 @@ interrupt VectorNumber_Vtimch7 void IOC7 (void)
   TFLG1 = TFLG1_C7F_MASK; //Ack interrupt
   TC7 = TC7 + 26875; //Rearm for next event
   SWL_ToggleLEDs(eYellow); //Toggle the Yellow LED
+  SWL_ToggleLEDs(eGreen); //Toggle the Green LED
 }
 
 //All Port J Interrupts share the same handler
@@ -154,14 +156,19 @@ interrupt VectorNumber_Vportj void IntJ (void)
   //We need to figure out what caused the interrupt
   if (PIFJ_PIFJ0) //It was pin 0
   {
-    PIFJ = PIFJ_PIFJ0_MASK; //Ack by clearing THAT BIT ONLY
     //Increment count once per press
     count++;
+    PIFJ = PIFJ_PIFJ0_MASK; //Ack by clearing THAT BIT ONLY
+    //On keypress events, I don't re-enable interrupts
+    //until the handler is done to hopefully reduce extra
+    //bounce events. Other ways: (1) add a delay, but that's
+    //to be avoided in interrupt handlers, which must be fast;
+    //(2) decline to process a new event until a number of ticks
+    //have passed (you can get the current tick count from TCNT)
   }
 
   if (PIFJ_PIFJ1) // It was pin 1
   {
-    PIFJ = PIFJ_PIFJ1_MASK; //Ack by clearing THAT BIT ONLY
     //(Un)Pause the system
     if (paused) // we're paused, so unpause
     {
@@ -176,6 +183,6 @@ interrupt VectorNumber_Vportj void IntJ (void)
        TIE_C0I = 0; 
        TIE_C7I = 0;
        paused = 1;
-    }
+    PIFJ = PIFJ_PIFJ1_MASK; //Ack by clearing THAT BIT ONLY
   }
 }
