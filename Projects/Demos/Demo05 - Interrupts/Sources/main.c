@@ -7,10 +7,10 @@
 //                    uration, direct setup of a different timer, responding
 //                    to Port J interrupts from on-board switches.
 // Date:          19 Sep 2021
-// Revision History : 20211019 - Initial implementation
-//  each revision will have a date + desc. of changes
-
+// Revision History : 20210919 - Initial implementation
+//                    20210927 - Added periodic interrupts
 /////////////////////////////////////////////////////////////////////////////
+
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
 
@@ -112,6 +112,28 @@ void main(void)
   PIEJ |= 0b00000011;
 
   /////////////////////////////////////////////////////////////////////////////
+  // Configure 500ms periodic interrupt on PIT 0.
+  /////////////////////////////////////////////////////////////////////////////
+ 
+  //Enable interrupt on PIT Channel 0 (only)
+  PITINTE = 0b00000001;
+
+  //Turn on channel0 (only)
+  PITCE = 0b00000001;
+
+  //Configure 8-bit micro timer 0 base to 200 (remember it auto adds 1)
+  //Note that we are not tied to the timer prescaler on these, just
+  //the bus clock. 8-bit max is 255
+  PITMTLD0 = 199; //Base tick = (199 + 1) * 1/(20 * 10^6 Hz) = 10 μs
+
+  //Configure 16-bit PIT 0 for 500ms (50,000 of the ticks spec. above)
+  //16-bit max is 65,535 (plus 1)
+  PITLD0 = 49999;
+
+  //Enable periodic interrupts, count even in WAI, no count in freeze
+  PITCFLMT = 0b10100000;
+
+  /////////////////////////////////////////////////////////////////////////////
   // main program loop
   /////////////////////////////////////////////////////////////////////////////
   
@@ -132,13 +154,21 @@ void main(void)
 // Interrupt Service Routines
 /////////////////////////////////////////////////////////////////////////////
 
+//Periodic Interrupt Timer Channel 0 (500 ms)
+interrupt VectorNumber_Vpit0 void PIT0Int (void)
+{
+  //Acknowledge interrupt by clearing flag 0 (only!)
+  PITTF = PITTF_PTF0_MASK;
+  //Action to be taken every interrupt
+  SWL_ToggleLEDs(eGreen);
+}
+
 //Timer Channel 0 Interrupts (every 100 ms)
 interrupt VectorNumber_Vtimch0 void IOC0 (void)
 {
   TFLG1 = TFLG1_C0F_MASK; //Ack interrupt
   TC0 = TC0 + 62500; //Rearm for next event
   SWL_ToggleLEDs(eRed); //Toggle the Red LED
-  SWL_ToggleLEDs(eGreen); //Toggle the Green LED
 }
 
 //Timer Channel 1 Interrupts (every 43 ms)
@@ -147,7 +177,6 @@ interrupt VectorNumber_Vtimch7 void IOC7 (void)
   TFLG1 = TFLG1_C7F_MASK; //Ack interrupt
   TC7 = TC7 + 26875; //Rearm for next event
   SWL_ToggleLEDs(eYellow); //Toggle the Yellow LED
-  SWL_ToggleLEDs(eGreen); //Toggle the Green LED
 }
 
 //All Port J Interrupts share the same handler
