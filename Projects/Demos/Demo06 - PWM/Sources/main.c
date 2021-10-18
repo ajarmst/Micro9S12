@@ -1,0 +1,122 @@
+/////////////////////////////////////////////////////////////////////////////
+// HC12 Program:  Demo 6 - Pulse Width Modulation
+// Processor:     MC9S12XDP512
+// Bus Speed:     20 MHz (Requires Active PLL)
+// Author:        AJ Armstrong
+// Details:       Demonstrates timer interrupts using both a library config-
+//                    uration, direct setup of a different timer, responding
+//                    to Port J interrupts from on-board switches.
+// Date:          15 Oct 2021
+// Revision History :  
+/////////////////////////////////////////////////////////////////////////////
+
+#include <hidef.h>      /* common defines and macros */
+#include "derivative.h" /* derivative-specific definitions */
+
+// other system includes or your includes go here
+#include "pll.h"
+#include "swled.h"
+#include "segs.h"
+#include "timer.h"
+
+/////////////////////////////////////////////////////////////////////////////
+// Local Prototypes
+/////////////////////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////////////////////
+// Global Variables
+/////////////////////////////////////////////////////////////////////////////
+
+unsigned char duty = 0; // Value between 0 and 19 to represent 0% to 100% Duty
+
+/////////////////////////////////////////////////////////////////////////////
+// Constants
+/////////////////////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////////////////////
+// Main Entry
+/////////////////////////////////////////////////////////////////////////////
+void main(void)
+{
+  // main entry point
+  _DISABLE_COP();
+  EnableInterrupts; //Ensure our board will respond to interrupt signals.
+  
+  /////////////////////////////////////////////////////////////////////////////
+  // one-time initializations
+  /////////////////////////////////////////////////////////////////////////////
+  PLL_To20MHz(); //Configure the main clock to 20 MHz (implications for timers)
+  SWL_Init(); //Standard initialization for switches and LEDs
+  SEG_Init(); //Standard initialization for 7-segment displays
+
+  
+  /////////////////////////////////////////////////////////////////////////////
+  // Configure Port J interrupts (PJ0, PJ1 buttons).
+  /////////////////////////////////////////////////////////////////////////////
+  PTJ &= 0b11111100;
+  DDRJ &= 0b11111100;
+  PPSJ |= 0b00000011;
+  PIEJ |= 0b00000011;
+
+  /////////////////////////////////////////////////////////////////////////////
+  // Configure PWM Channel.
+  /////////////////////////////////////////////////////////////////////////////
+ 
+  // set Clock A to divide by 1 (8.3.2.4)
+  PWMPRCLK &= 0b11111000;
+   // set Clock SA to divide by 20 (8.3.2.10)
+  PWMSCLA = 10; // remember: it does x 2
+  // select Clock SB for channel 2 (8.3.2.3)
+  PWMCLK_PCLK0 = 1; // 1 means use clock SA
+  // set polarity as start high (8.3.2.2)
+  PWMPOL_PPOL0 = 1;
+  // program period (8.3.2.13)
+  PWMPER0 = 200;
+  // program duty (8.3.2.14)
+  PWMDTY0 = duty*10; // duty should be 0-20
+  // enable channel (8.3.2.1)
+  PWME_PWME0 = 1;
+
+  /////////////////////////////////////////////////////////////////////////////
+  // main program loop
+  /////////////////////////////////////////////////////////////////////////////
+  
+  for (;;)
+  {
+    //Throw  the current duty to the top 7-segs
+    SEG_16D(duty * 5,0);
+
+    //Set PWM duty cycle 
+    PWMDTY0 = duty*10;
+    
+    //Wait until next button press ISRs.  Just pause if we're not in one.
+    asm wai;
+  }                   
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// Functions
+/////////////////////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////////////////////
+// Interrupt Service Routines
+/////////////////////////////////////////////////////////////////////////////
+
+//All Port J Interrupts share the same handler
+interrupt VectorNumber_Vportj void IntJ (void)
+{
+  //We need to figure out what caused the interrupt
+  if (PIFJ_PIFJ0) //It was pin 0
+  {
+    //Increment duty by 5% once per press
+    duty = duty < 20 ? duty + 1 : 20;
+    PIFJ = PIFJ_PIFJ0_MASK;
+  }
+
+  if (PIFJ_PIFJ1) // It was pin 1
+  {
+    //Decrement duty by 5% once per press
+    duty = duty == 0 ? 0 : duty - 1;
+    PIFJ = PIFJ_PIFJ1_MASK;
+  }
+}
