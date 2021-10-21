@@ -80,3 +80,13 @@ Projects/.DS_Store
 *.log
 
 *.tex~
+
+*.aux
+
+*.bcf
+
+*.mw
+
+*.xml
+
+*.toc
