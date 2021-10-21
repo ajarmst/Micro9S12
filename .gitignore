@@ -76,3 +76,7 @@ Projects/.DS_Store
 .DS_Store
 
 *.org~
+
+*.log
+
+*.tex~
