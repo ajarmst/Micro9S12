@@ -1,19 +1,18 @@
 % Load the kaohandt class (with the default options)
 \documentclass[
-	%fontsize=10pt, % Base font size
-	%twoside=false, % If true, use different layouts for even and odd pages (in particular, if twoside=true, the margin column will be always on the outside)
-	%secnumdepth=2, % How deep to number headings. Defaults toq2 (subsections)
-	%abstract=true, % Uncomment to print the title of the abstract
+fontsize=10pt, % Base font size
+twoside=true, % If true, use different layouts for even and odd pages (in particular, if twoside=true, the margin column will be always on the outside)
+secnumdepth=2, % How deep to number headings. Defaults toq2 (subsections)
+abstract=false, % Uncomment to print the title of the abstract
 ]{kaohandt}
 
 % Choose the language
 \usepackage[english]{babel} % Load characters and hyphenation
 \usepackage[english=british]{csquotes}	% English quotes
-
-% Load packages for testing
-\usepackage{blindtext}
-%\usepackage{showframe} % Uncomment to show boxes around the text area, margin, header and footer
-%\usepackage{showlabels} % Uncomment to output the content of \label commands to the document where they are used
+% Load SI unit support
+\usepackage{siunitx}
+% \usepackage{showframe} % Uncomment to show boxes around the text area, margin, header and footer
+% \usepackage{showlabels} % Uncomment to output the content of \label commands to the document where they are used
 
 \graphicspath{{images/}{./}} % Paths where images are looked for
 
@@ -27,64 +26,274 @@
 % Load the package for hyperreferences
 \usepackage{kaorefs}
 
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 
 \begin{document}
 
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 %	REPORT INFORMATION
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 
-\title[Template for a Kao Report (or Handout)]{Template for a Kao\\ Report (or Handout)}
-
-\author[MF, JMC]{Michael Faraday\thanks{Royal Society of London} \and John McClane \thanks{New York City Police Department}}
+\title[CMPE2500 Lab 2 - PWM and Filters]
+{CMPE2250 Lab 2\\PWM and Filters}
+\author[aja]{AJ Armstrong \thanks{NAIT Information Systems Technology
+    (\href{mailto://aja@nait.ca}{aja@nait.ca})}}
 
 \date{\today}
 
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 %	TITLE AND ABSTRACT
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 
 \maketitle
 
 \margintoc
 
-\begin{abstract}
-\noindent
-\blindtext
-\end{abstract}
-a
-{\noindent\textbf{Keywords:} \LaTeX, Kao, handout, article, report}
+% \begin{abstract}
+%   \noindent
+% \end{abstract}
+{\noindent\textbf{Keywords:} CMPE2250, embedded, micro, pwm, filter}
 
 \medskip
 
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 %	MAIN BODY
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 
 \section{Introduction}
 
-Write here your introduction,\sidecite{James2013} and make sure to
-reference your sources.
+\begin{marginfigure}[1.5cm]
+  \includegraphics{pulse}
+  \caption{A Generic Pulse Train}
+  \labfig{pulse}
+\end{marginfigure}
 
-\blindtext\sidenote[][*-8]{\blindtext}
+As you have seen, Pulse Width Modulation (PWM) is a powerful and
+easily configurable tool for generating pulse trains. While there are
+already many applications directly useful for such signals, they can
+also be used as an analog signal input to a circuit. Because the
+frequency spectrum of square waves and pulse trains, being able to
+control the frequency and duty cycle of our signal also allows us to
+control an analog voltage using a low-pass filter.
 
-\section{Methods}
+In this practical exercise, you will build a user-configurable pulse
+train source for testing the behaviour of various low-pass filters.
 
-\blindtext
+\section{Pulse Train Effective Voltage}
+Consider a generic pulse train with maximum voltage $V_p$, period $T$
+and duty cycle $d = \frac{t_d}{T}$(\reffig{pulse}). In your
+electronics studies, you will have learned some other facts about it,
+such as its average voltage:
 
-\appendix % From here onwards, chapters are numbered with letters, as is the appendix convention
+\begin{equation}
+  \label{vave}
+  v_{ave} = v_p(\frac{t_d}{T}) = v_pd
+\end{equation}
+\marginnote{
+  Proof for Equation \ref{vave}:
+  \begin{align*}
+    v_{ave} &= \frac{\int_{T}^{} v(t)~dt}{T}\\
+            &= \frac{\int_{0}^{t_d} V_p dt + \int_{t_d}^{T} 0~dt}{T}\\
+            &= \frac{V_pt_d + 0}{T}\\
+            &= \frac{V_pt_d}{T} = V_pd
+  \end{align*}}
 
+and its {\em Root-Mean-Square} (RMS)\footnote{RMS is often a better
+  measure of the energy available from a dynamic system because power
+  varies as the square of voltage.} voltage:
+
+\begin{equation}
+  \label{vrms}
+  v_{rms} = v_p\sqrt{\frac{t_d}{T}} = v_p\sqrt{d}
+\end{equation}
+\marginnote{
+  Proof for Equation \ref{vrms}:
+  \begin{align*}
+    v_{ave} &= \sqrt{\frac{\int_{T}^{} v^2(t)~dt}{T}}\\
+            &= \sqrt{\frac{\int_{0}^{t_d} V_p^2 dt + \int_{t_d}^{T} 0~dt}{T}}\\
+            &= \sqrt{\frac{V_p^2t_d + 0}{T}} = \sqrt{\frac{V_p^2t_d}{T}}\\
+            &= V_p\sqrt{\frac{t_d}{T}} = V_p\sqrt{d}\\
+  \end{align*}}
+
+Note that the average or effective voltage of the pulse train is,
+unsurprisingly, dependant on the duty cycle. This applies to any
+representation of the pulse train, which leads us to another
+interesting characteristic of this waveform---the frequencies of its
+components.
+
+\newpage
+\section{Frequency Spectra}
+
+\marginnote{
+  \includegraphics{fourier}
+  Jean-Baptiste Joseph Fourier (1768-1830), French
+  mathematician and physicist. (Source: Wikipedia)}
+
+You will also have learned, in a previous course, about the Fourier
+series representation of a waveform. As Fourier demonstrated, any
+periodic wave form can be described completely as the sum of a
+(possibly infinite) series of sinusoidal waveforms, according to the
+relationship below.
+
+\begin{equation}
+  \label{fourierdef}
+  v(t) = \sum_{n=0}^{\infty} a_n\cos{n \omega_0 t}
+\end{equation}
+
+For our generic pulse train\footnote{See the Appendix for details on
+  how these are derived}, $f_0 = \frac{1}{T}$,
+$\omega_0 = 2 \pi f_0 = \frac{2\pi}{T}$, and
+\begin{align}
+  a_0 &=  v_{ave} = V_p d\\
+  a_n &= \frac{2 V_p}{n \pi} \cos(\pi n d)
+\end{align}
+
+Note that our digital square wave can be thought of as a series of AC
+waveforms with frequencies that are integer multiples of the PWM
+frequency, all offset by a DC signal that is equal to our PWM average
+voltage.
+
+Because the pulse train is really spread across several frequencies,
+we can filter it by frequency to isolate only part of it.  In
+particular, if we isolate its DC component ($a_0$), we can use our PWM
+as a duty-controlled voltage source in the range $0 V$ to $Vp$,
+our PWM max voltage.
+
+\section{Low-Pass Filters}
+
+A Low-Pass Filter is a circuit that permits signals below a certain
+frequency (the cut-off frequency, $f_c$) to pass through largely
+unmodified, but greatly attenuates any components with higher
+frequencies. An ideal filter will pass any signal with a frequency
+below $f_c$ unchanged, but completely block all higher frequencies. Of
+course, real filters aren't ideal. The goal of this exercise is to use
+our micro boards to easily generate a range of PWM frequencies to
+assist us in evaluating the effectiveness of some filters, from a
+simple RC circuit up to a fourth-order DSP filter simulated by our AD2
+devices.
+
+\begin{figure}
+  \includegraphics{bodeplot}
+  \caption{Bode Plot of Low-Pass Filter Gain}
+  \labfig{bodeplot}
+\end{figure}
+
+\marginnote{
+  Gain is $-3 dB$ when:
+  \begin{align*}
+    20 \log G &= -3\\
+    G &= 10^{\frac{-3}{20}}\\
+    G &= 0.708
+  \end{align*}
+  or half of its original power.}
+There are several criteria by which we measure and compare filters.
+The most important ones for our are:
+\begin{itemize}
+\item $f_c$ - the cutoff frequency, described above. For our purposes,
+  $f_c$ is the freqency at which the signal has dropped by $3 dB$ from
+  its unfiltered magnitude. This occurs when the magnitude has dropped
+  to $\frac{1}{\sqrt{2}} V_p \approxeq 0.707 V_p$ of its value.
+\item $\Delta L$ is the {\em Roll Off Rate}. It is the ratio of
+  frequency to gain for frequencies greater than $f_c$---the filter's
+  {\em Stop Band}. If the {\em Bode Plot} of magnitude versus
+  frequency are plotted on a Log-Log graph, the roll off rate is just
+  the slope of the line for frequencies in the Stop Band. A steeper
+  roll off indicates a better filter. Roll off is usually measured in
+  {\em decibels per decade}, which is a measure of how far the gain
+  drops if you increase the frequency by a factor of ten.
+  \sidenote{So, a system with a roll off rate of 20 dB/decade will
+    experience a drop in gain by a factor of 10 if the frequency is
+    increased by a similar factor.
+    \begin{align*}
+      G &= -20 dB \\
+      20 \log G &= -20\\
+      \log G &= -1\\
+      G &= 10^{-1} = 0.1
+    \end{align*}
+  }
+\item $T_s$, the {\em Settling Time} is how long the system takes to
+  stabilize after the input is changed. Closely related to the
+  {\em Damping Factor}.
+\item $\gamma$ is the {\em Ripple Factor}, a measure of how much the
+  voltage varies from a pure DC signal. It is simply the measure of
+  the difference between the highest and lowest voltages measured in
+  the duty part of the cycle.
+\end{itemize}
+
+The goal of this exercise will be to use our micro boards as a source
+to drive the filter under test, while we measure the above
+characteristics using our AD2s.
+
+\marginnote{\includegraphics{hwbode} Hendrik Wade Bode (1905-1982),
+  American scientist and engineer. (Source: Wikipedia)}
+
+The most useful tool for describing a filter is a a Bode
+Plot\footnote{Specifically, the magnitude plot. We are less interested
+  in the phase plot.} This is a log-log scale plot of gain of the
+filter versus frequency. For a low-pass filter, the plot generally
+looks like the depiction in \reffig{bodeplot}.
+
+\section{Application}
+
+The application you will write should conform to the specifications
+below. It is recommended that you start with your solution to the
+16-bit PWM assignment, as it will share several features with this
+exercise.
+
+Create a program that:
+
+\begin{itemize}
+\item Initializes and configures a 16-bit channel on the PWM module.
+  The initial frequency will be described in the individual tasks below.
+\item Provides a user interface for controlling the {\em frequency}
+  and {\em duty} of the output waveform:
+  \begin{itemize}
+  \item The {\em up} and {\em down} buttons should {\em double} and
+    {\em halve} the output frequency, respectively.
+  \item The {\em right} and {\em left} buttons should {\em increase}
+    and {\em decrease} the duty cycle by 5\%, respectively.
+  \item The {\em center} button should reset the frequency and duty to the
+    initial default values.
+  \item The top line of the LCD should show the current frequency,
+    formatted to show proper SI values to three significant figures.
+    For example, \verb|Freq: 11.7 MHz|
+  \item The second line of the LCD should show the current duty cycle
+    formatted as a percentage, like \verb|Duty: 90%|
+  \item The top 7-Seg should show the current duty count (from the
+    appropriate \verb|PWMDTY| register) as a hexadecimal value.
+  \item The bottom 7-Seg should show the current period count (from the
+    appropriate \verb|PWMPER| register) as a hexadecimal value.
+  \end{itemize}
+\end{itemize}
+
+\section{Procedure}
+
+You will be taking screenshots of your work throughout this exercise.
+Make sure you are set up to do that, and have a place to store your
+pictures.
+
+\begin{kaobox}
+    Upload the screenshots that you took during this exercise to the
+    Moodle dropbox. Do not zip them together, just upload the individual
+    images.
+  \end{kaobox}
+
+\appendix
 \section{Appendix}
 
-\blindtext
+For those liking some rigour with their formulae, we can calculate the
+Fourier Series for a pulsetrain as follows:
 
-%----------------------------------------------------------------------------------------
+
+
+% ----------------------------------------------------------------------------------------
 %	BIBLIOGRAPHY
-%----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
 
-% The bibliography needs to be compiled with biber using your LaTeX editor, or on the command line with 'biber main' from the template directory
+% The bibliography needs to be compiled with biber using your LaTeX
+% editor, or on the command line with 'biber main' from the template
+% directory
 
-\printbibliography[title=Bibliography] % Set the title of the bibliography and print the references
+\printbibliography[title=References] % Set the title of the bibliography and print the references
 
 \end{document}
