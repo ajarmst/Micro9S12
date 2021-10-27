@@ -11,58 +11,59 @@ abstract=false, % Uncomment to print the title of the abstract
 \usepackage[english=british]{csquotes}	% English quotes
 % Load SI unit support
 \usepackage{siunitx}
+% \usepackage{circuitikz}
 % \usepackage{showframe} % Uncomment to show boxes around the text area, margin, header and footer
 % \usepackage{showlabels} % Uncomment to output the content of \label commands to the document where they are used
 
-\graphicspath{{images/}{./}} % Paths where images are looked for
+  \graphicspath{{images/}{./}} % Paths where images are looked for
 
-% Load mathematical packages for theorems and related environments.
-\usepackage{kaotheorems}
+  % Load mathematical packages for theorems and related environments.
+  \usepackage{kaotheorems}
 
-% Load the bibliography package
-\usepackage{kaobiblio}
-\addbibresource{report-template.bib} % Bibliography filea
+  % Load the bibliography package
+  \usepackage{kaobiblio}
+  \addbibresource{report-template.bib} % Bibliography filea
 
-% Load the package for hyperreferences
-\usepackage{kaorefs}
+  % Load the package for hyperreferences
+  \usepackage{kaorefs}
 
-% ----------------------------------------------------------------------------------------
+  % ----------------------------------------------------------------------------------------
 
-\begin{document}
+  \begin{document}
 
-% ----------------------------------------------------------------------------------------
-%	REPORT INFORMATION
-% ----------------------------------------------------------------------------------------
+  % ----------------------------------------------------------------------------------------
+  %	REPORT INFORMATION
+  % ----------------------------------------------------------------------------------------
 
-\title[CMPE2500 Lab 2 - PWM and Filters]
-{CMPE2250 Lab 2\\PWM and Filters}
-\author[aja]{AJ Armstrong \thanks{NAIT Information Systems Technology
-    (\href{mailto://aja@nait.ca}{aja@nait.ca})}}
+  \title[CMPE2500 Lab 2 - PWM and Filters]
+  {CMPE2250 Lab 2\\PWM and Filters}
+  \author[aja]{AJ Armstrong \thanks{NAIT Information Systems Technology
+      (\href{mailto://aja@nait.ca}{aja@nait.ca})}}
 
-\date{\today}
+  \date{\today}
 
-% ----------------------------------------------------------------------------------------
-%	TITLE AND ABSTRACT
-% ----------------------------------------------------------------------------------------
+  % ----------------------------------------------------------------------------------------
+  %	TITLE AND ABSTRACT
+  % ----------------------------------------------------------------------------------------
 
-\maketitle
+  \maketitle
 
-\margintoc
+  \margintoc
 
-% \begin{abstract}
-%   \noindent
-% \end{abstract}
-{\noindent\textbf{Keywords:} CMPE2250, embedded, micro, pwm, filter}
+  % \begin{abstract}
+  %   \noindent
+  % \end{abstract}
+  {\noindent\textbf{Keywords:} CMPE2250, embedded, micro, pwm, filter}
 
-\medskip
+  \medskip
 
-% ----------------------------------------------------------------------------------------
-%	MAIN BODY
-% ----------------------------------------------------------------------------------------
+  % ----------------------------------------------------------------------------------------
+  %	MAIN BODY
+  % ----------------------------------------------------------------------------------------
 
-\section{Introduction}
+  \section{Introduction}
 
-\begin{marginfigure}[1.5cm]
+  \begin{marginfigure}[1.5cm]
   \includegraphics{pulse}
   \caption{A Generic Pulse Train}
   \labfig{pulse}
@@ -87,10 +88,10 @@ such as its average voltage:
 
 \begin{equation}
   \label{vave}
-  v_{ave} = v_p(\frac{t_d}{T}) = v_pd
+  v_{ave} = V_p(\frac{t_d}{T}) = V_pd
 \end{equation}
 \marginnote{
-  Proof for Equation \ref{vave}:
+  Proof for Equation (\ref{vave}):
   \begin{align*}
     v_{ave} &= \frac{\int_{T}^{} v(t)~dt}{T}\\
             &= \frac{\int_{0}^{t_d} V_p dt + \int_{t_d}^{T} 0~dt}{T}\\
@@ -104,10 +105,10 @@ and its {\em Root-Mean-Square} (RMS)\footnote{RMS is often a better
 
 \begin{equation}
   \label{vrms}
-  v_{rms} = v_p\sqrt{\frac{t_d}{T}} = v_p\sqrt{d}
+  v_{rms} = V_p\sqrt{\frac{t_d}{T}} = V_p\sqrt{d}
 \end{equation}
 \marginnote{
-  Proof for Equation \ref{vrms}:
+  Proof for Equation (\ref{vrms}):
   \begin{align*}
     v_{ave} &= \sqrt{\frac{\int_{T}^{} v^2(t)~dt}{T}}\\
             &= \sqrt{\frac{\int_{0}^{t_d} V_p^2 dt + \int_{t_d}^{T} 0~dt}{T}}\\
@@ -126,7 +127,7 @@ components.
 
 \marginnote{
   \includegraphics{fourier}
-  Jean-Baptiste Joseph Fourier (1768-1830), French
+  \textbf {Jean-Baptiste Joseph Fourier} (1768-1830), French
   mathematician and physicist. (Source: Wikipedia)}
 
 You will also have learned, in a previous course, about the Fourier
@@ -172,45 +173,37 @@ assist us in evaluating the effectiveness of some filters, from a
 simple RC circuit up to a fourth-order DSP filter simulated by our AD2
 devices.
 
+\marginnote[-5.0cm]{\includegraphics{hwbode} {\textbf Hendrik Wade
+    Bode} (1905-1982), American scientist and engineer. (Source:
+  Wikipedia)}
+
+The most useful tool for describing a filter is a a Bode
+Plot\footnote{Specifically, the magnitude plot. We are less interested
+  in the phase plot.} This is a log-log scale plot of gain of the
+filter versus frequency. For a low-pass filter, the plot generally
+looks like the depiction in \reffig{bodeplot}.
+
 \begin{figure}
   \includegraphics{bodeplot}
   \caption{Bode Plot of Low-Pass Filter Gain}
   \labfig{bodeplot}
 \end{figure}
 
-\marginnote{
-  Gain is $-3 dB$ when:
-  \begin{align*}
-    20 \log G &= -3\\
-    G &= 10^{\frac{-3}{20}}\\
-    G &= 0.708
-  \end{align*}
-  or half of its original power.}
 There are several criteria by which we measure and compare filters.
-The most important ones for our are:
+most important ones for this exercise are:
 \begin{itemize}
 \item $f_c$ - the cutoff frequency, described above. For our purposes,
-  $f_c$ is the freqency at which the signal has dropped by $3 dB$ from
-  its unfiltered magnitude. This occurs when the magnitude has dropped
-  to $\frac{1}{\sqrt{2}} V_p \approxeq 0.707 V_p$ of its value.
-\item $\Delta L$ is the {\em Roll Off Rate}. It is the ratio of
-  frequency to gain for frequencies greater than $f_c$---the filter's
-  {\em Stop Band}. If the {\em Bode Plot} of magnitude versus
-  frequency are plotted on a Log-Log graph, the roll off rate is just
-  the slope of the line for frequencies in the Stop Band. A steeper
-  roll off indicates a better filter. Roll off is usually measured in
-  {\em decibels per decade}, which is a measure of how far the gain
-  drops if you increase the frequency by a factor of ten.
-  \sidenote{So, a system with a roll off rate of 20 dB/decade will
-    experience a drop in gain by a factor of 10 if the frequency is
-    increased by a similar factor.
+  $f_c$ is the freqency at which the signal has dropped by $3 dB$
+  \sidenote{Gain is reduced by a factor of $-3 dB$ when it is
     \begin{align*}
-      G &= -20 dB \\
-      20 \log G &= -20\\
-      \log G &= -1\\
-      G &= 10^{-1} = 0.1
+      20 \log G &= -3\\
+      G &= 10^{\frac{-3}{20}}\\
+      G &= 0.708
     \end{align*}
-  }
+    about 70\% of its original value (half of its original power.)}
+  from its unfiltered magnitude. This occurs when the magnitude has
+  dropped to $\frac{1}{\sqrt{2}} V_p \approxeq 0.707 V_p$ of its
+  value.
 \item $T_s$, the {\em Settling Time} is how long the system takes to
   stabilize after the input is changed. Closely related to the
   {\em Damping Factor}.
@@ -218,20 +211,29 @@ The most important ones for our are:
   voltage varies from a pure DC signal. It is simply the measure of
   the difference between the highest and lowest voltages measured in
   the duty part of the cycle.
+\item $\Delta L$ is the {\em Roll Off Rate}. It is the ratio of gain
+  to frequency for frequencies greater than $f_c$---the filter's {\em
+    Stop Band}. If the {\em Bode Plot} of magnitude versus frequency
+  are plotted on a Log-Log graph, the roll off rate is just the slope
+  of the line for frequencies in the Stop Band. A steeper roll off
+  indicates a better filter. Roll off is usually measured in {\em
+    decibels per decade}, which is a measure of how far the gain drops
+  if you increase the frequency by a factor of ten.
+  \sidenote[][-0.0cm]{So, a system with a roll off rate of 20
+    dB/decade will experience a drop in gain by a factor of 10 if the
+    frequency is increased by a similar factor.
+    \begin{align*}
+      G &= -20 dB \\
+      20 \log G &= -20\\
+      \log G &= -1\\
+      G &= 10^{-1} = 0.1
+    \end{align*}}
 \end{itemize}
 
 The goal of this exercise will be to use our micro boards as a source
-to drive the filter under test, while we measure the above
-characteristics using our AD2s.
-
-\marginnote{\includegraphics{hwbode} Hendrik Wade Bode (1905-1982),
-  American scientist and engineer. (Source: Wikipedia)}
-
-The most useful tool for describing a filter is a a Bode
-Plot\footnote{Specifically, the magnitude plot. We are less interested
-  in the phase plot.} This is a log-log scale plot of gain of the
-filter versus frequency. For a low-pass filter, the plot generally
-looks like the depiction in \reffig{bodeplot}.
+to drive the filter under test, while we measure some of the above
+characteristics using our bench equipment or Analog Discovery (AD2)
+units.
 
 \section{Application}
 
@@ -248,15 +250,23 @@ Create a program that:
 \item Provides a user interface for controlling the {\em frequency}
   and {\em duty} of the output waveform:
   \begin{itemize}
-  \item The {\em up} and {\em down} buttons should {\em double} and
-    {\em halve} the output frequency, respectively.
-  \item The {\em right} and {\em left} buttons should {\em increase}
-    and {\em decrease} the duty cycle by 5\%, respectively.
-  \item The {\em center} button should reset the frequency and duty to the
-    initial default values.
-  \item The top line of the LCD should show the current frequency,
-    formatted to show proper SI values to three significant figures.
-    For example, \verb|Freq: 11.7 MHz|
+  \item The {\em right} and {\em left} buttons should, respectively,
+    {\em increase} and {\em decrease} the output frequency by $1.0$ of
+    the order of magnitude of the current frequency
+    setting.\sidenote[3][]{That is, if the current frequency is $4.3 kHz$,
+      the buttons would change by $1 kHz$. For $f_0 = 45.6 MHz$, they
+      would increment or decrement by $10 MHz$. In effect, this means
+      that the buttons will increment and decrement the most significant
+      (base 10) digit by $1$.}
+\item The {\em up} and {\em down} buttons should {\em increase}
+  and {\em decrease} the duty cycle by 5\%, respectively.
+\item Interrupt buttons \verb\PJ0\ and\verb\PJ1\ should {\em double}
+  and {\em halve} the PWM frequency, respectively.
+\item The {\em center} button should reset the frequency and duty to the
+  initial default values.
+\item The top line of the LCD should show the current frequency,
+  formatted to show proper SI values to three significant figures.
+  For example, \verb|Freq: 11.7 MHz|
   \item The second line of the LCD should show the current duty cycle
     formatted as a percentage, like \verb|Duty: 90%|
   \item The top 7-Seg should show the current duty count (from the
@@ -264,6 +274,9 @@ Create a program that:
   \item The bottom 7-Seg should show the current period count (from the
     appropriate \verb|PWMPER| register) as a hexadecimal value.
   \end{itemize}
+\item You will need to manage the system so that if the user requests a
+  frequency that can not be supported by the current clock and scaler
+  settings, it will automatically adjust them to an appropriate value.
 \end{itemize}
 
 \section{Procedure}
@@ -272,28 +285,35 @@ You will be taking screenshots of your work throughout this exercise.
 Make sure you are set up to do that, and have a place to store your
 pictures.
 
+\begin{marginfigure}[]
+  \includegraphics{lowpass}
+  \caption{Low-Pass RC Filter}
+  \labfig{lowpass}
+\end{marginfigure}
+
+
 \begin{kaobox}
     Upload the screenshots that you took during this exercise to the
     Moodle dropbox. Do not zip them together, just upload the individual
     images.
   \end{kaobox}
 
-\appendix
-\section{Appendix}
+  \appendix
+  \section{Appendix}
 
-For those liking some rigour with their formulae, we can calculate the
-Fourier Series for a pulsetrain as follows:
+  For those liking some rigour with their formulae, we can calculate the
+  Fourier Series for a pulsetrain as follows:
 
 
 
-% ----------------------------------------------------------------------------------------
-%	BIBLIOGRAPHY
-% ----------------------------------------------------------------------------------------
+  % ----------------------------------------------------------------------------------------
+  %	BIBLIOGRAPHY
+  % ----------------------------------------------------------------------------------------
 
-% The bibliography needs to be compiled with biber using your LaTeX
-% editor, or on the command line with 'biber main' from the template
-% directory
+  % The bibliography needs to be compiled with biber using your LaTeX
+  % editor, or on the command line with 'biber main' from the template
+  % directory
 
-\printbibliography[title=References] % Set the title of the bibliography and print the references
+  \printbibliography[title=References] % Set the title of the bibliography and print the references
 
 \end{document}

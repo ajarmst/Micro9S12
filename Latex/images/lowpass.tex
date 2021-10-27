@@ -1,0 +1,15 @@
+\documentclass[convert={density=600}]{standalone}
+\usepackage{circuitikz}
+\standaloneenv{circuitikz}
+\begin{document}
+\begin{circuitikz}[american voltages]
+    \draw
+    (4,0)
+    to [C, l_={$C_o=10 nF$}] (4,2)
+    to [R, l={$R_i=15 k\Omega$}](0,2)
+    to [short, o-, l=$v_i(t)$] (0,2) {};
+    \draw (4,0) to (4,0) node[ground]{};
+    \draw (4,2) to (6,2) {};
+    \draw (6,2) to [short,-o,l_={$v_o(t)$}] (6,2) {};
+  \end{circuitikz}
+\end{document}
