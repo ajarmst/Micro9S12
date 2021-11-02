@@ -78,7 +78,17 @@ control the frequency and duty cycle of our signal also allows us to
 control an analog voltage using a low-pass filter.
 
 In this practical exercise, you will build a user-configurable pulse
-train source for testing the behaviour of various low-pass filters.
+train source.  You will then investigate the use of PWM and an analog
+filter to create a duty-configurable DC voltage source.
+
+\begin{kaobox}
+  There are several sections of background theory below. They are
+  intended to help you contextualize this exercise in terms of your
+  other studies. They are useful, but not critical to completing this
+  assignment. Those pressed for time can find the details on your task
+  in the sections {\em Application} and {\em Procedure}, later in this
+  document.
+\end{kaobox}
 
 \section{Pulse Train Effective Voltage}
 Consider a generic pulse train with maximum voltage $V_p$, period $T$
@@ -122,7 +132,6 @@ representation of the pulse train, which leads us to another
 interesting characteristic of this waveform---the frequencies of its
 components.
 
-\newpage
 \section{Frequency Spectra}
 
 \marginnote{
@@ -190,7 +199,7 @@ looks like the depiction in \reffig{bodeplot}.
 \end{figure}
 
 There are several criteria by which we measure and compare filters.
-most important ones for this exercise are:
+most important ones are:
 \begin{itemize}
 \item $f_c$ - the cutoff frequency, described above. For our purposes,
   $f_c$ is the freqency at which the signal has dropped by $3 dB$
@@ -231,9 +240,38 @@ most important ones for this exercise are:
 \end{itemize}
 
 The goal of this exercise will be to use our micro boards as a source
-to drive the filter under test, while we measure some of the above
-characteristics using our bench equipment or Analog Discovery (AD2)
-units.
+to drive the filter and investigate how it can be used to generate a
+duty-controlled reference voltage at frequencies above $f_c$.
+\section{Filtering a Pulse Train}
+
+\begin{marginfigure}[]
+  \includegraphics{spectrum}
+  \caption{Spectrum (Amplitude vs. Frequency) of Components in a Pulse
+    Train with Frequency $f_0$.}
+  \labfig{spectrum}
+\end{marginfigure}
+
+In order to understand what we are doing with this exercise, it is
+useful to look at the {\em Fourier Magnitude Spectrum} for a Pulse
+Train, as in \reffig{spectrum}. Note that discrete components all
+appear at integer multiples of $f_0$, the base frequency of the
+pulsetrain.
+
+Now, if we use a filter whose corner frequency ($f_c$) is {\em less}
+than the base frequency (as shown) then all of the components of the pulse
+train, except the DC (frequency of 0) will be in the filter's stop
+band.
+
+The greater the base frequency, and more efficient the filter, the
+more of the non-DC components of the signal will be attenuated by the
+filter. Thus, as the frequency of the periodic pulse train increases,
+the more the output of the filter will be a clean DC signal with
+magnitude $V_pd$---the peak voltage times the duty cycle.
+
+That means that coupling a PWM waveform with a low-pass filter means
+we can generate an analog voltage whose magnitude we can control by
+varying the duty. The next sections take you building an application
+to explore this rudimentary version of Digital to Analog conversion.
 
 \section{Application}
 
@@ -245,13 +283,13 @@ exercise.
 Create a program that:
 
 \begin{itemize}
-\item Initializes and configures a 16-bit channel on the PWM module.
-  The initial frequency will be described in the individual tasks below.
-\item Provides a user interface for controlling the {\em frequency}
-  and {\em duty} of the output waveform:
-  \begin{itemize}
-  \item The {\em right} and {\em left} buttons should, respectively,
-    {\em increase} and {\em decrease} the output frequency by $1.0$ of
+  \item Initializes and configures a 16-bit channel on the PWM module.
+    The initial frequency should be 100 kHz.
+  \item Provides a user interface for controlling the {\em frequency}
+      and {\em duty} of the output waveform:
+      \begin{itemize}
+      \item The {\em right} and {\em left} buttons should, respectively,
+        {\em increase} and {\em decrease} the output frequency by $1.0$ of
     the order of magnitude of the current frequency
     setting.\sidenote[3][]{That is, if the current frequency is $4.3 kHz$,
       the buttons would change by $1 kHz$. For $f_0 = 45.6 MHz$, they
@@ -262,8 +300,9 @@ Create a program that:
   and {\em decrease} the duty cycle by 5\%, respectively.
 \item Interrupt buttons \verb\PJ0\ and\verb\PJ1\ should {\em double}
   and {\em halve} the PWM frequency, respectively.
-\item The {\em center} button should reset the frequency and duty to the
-  initial default values.
+\item Holding the {\em center} button down should disable the channel
+  so no PWM signal is being generated.  Releasing the button should
+  start the PWM signal according to the most recent settings.
 \item The top line of the LCD should show the current frequency,
   formatted to show proper SI values to three significant figures.
   For example, \verb|Freq: 11.7 MHz|
@@ -291,29 +330,213 @@ pictures.
   \labfig{lowpass}
 \end{marginfigure}
 
+Complete the following procedure to generate the results you need to
+submit:
+
+\begin{enumerate}
+\item Build and test an RC low-pass filter:
+  \begin{itemize}
+
+  \item On your breadboard, construct the circuit described in
+    \reffig{lowpass}. If you do not have those particular components,
+    choose a resistor and a capacitor that will create a filter with a
+    similar $f_c$.\sidenote{Recall that the formula for the corner
+      frequency of an RC filter is $f_c = \frac{1}{2{\pi}RC}$.}
+  \item Connect your filter to your {\em Analog Discovery 2} (AD2) as
+    follows:
+    \begin{itemize}
+    \item Connect the AD2's {\em Ground} ($\downarrow$) line to the
+      circuit ground.
+    \item Connect the AD2's {\em Waveform Generator 1} (W1) line to
+      your circuit's $v_i(t)$ connection.
+    \item Connect the AD2's {\em Scope Ch. 1 Positive} (1+) line to
+      your circuit's $v_o(t)$ connection.
+    \end{itemize}
+
+  \item Generate a Magnitude Bode Plot for the filter you have
+    constructed:
+    \begin{figure*}
+      \includegraphics{wavesbode}
+      \caption{Generating a Magnitude Bode Plot in Digilent Waveforms}
+      \labfig{wavesbode}
+    \end{figure*}
+    \begin{itemize}
+    \item In {\em Waveforms}, select the {\em Network Analyzer} tool
+      (see \reffig{wavesbode}).
+    \item On the right-hand pane, deselect everything but {\em
+        Wavegen}, {\em Magnitude} and {\em Channel 1}. Use a 5 V
+      amplitude for the Wave Generator with no offset on either the
+      Wave Generator or Scope Channel.
+    \item In the upper pane, configure the parameters for your plot.
+      Use a logarithmic scale for frequencies in the range 100 Hz to 1
+      MHz.
+    \item Click on the {\em Single} Run button. The AD2 will generate
+      a Bode Plot in a few seconds.
+    \item Use a cursor to determine the point at which the gain drops
+      by $-3dB$.  The frequency at that point is your corner frequency
+      ($f_c$).
+      \begin{kaobox}
+        Create a blank document for recording your results.  Record
+        the value for $f_c$ that you measured.  Keep the document open
+        to record other results.
+      \end{kaobox}
+    \item Note that the slope of the Bode plot to the right of $f_c$
+      should be $-20 \frac{dB}{decade}$ (i.e. the gain will drop by
+      $20 dB$ over the range 10 kHz to 100 kHz). This is
+      characteristic of all first-order filters, which a simple RC
+      Filter is.  If that isn't the case, there is likely something
+      wrong with your filter.
+      \begin{kaobox} Take a screenshot of your filter's Bode Plot in
+        {\em Waveforms}, with a cursor showing the location of $f_c$.
+        The image should be similar to \reffig{wavesbode}. Name the
+        file \texttt{bodeplot}.\end{kaobox}
+    \item Disconnect the Wave Generator from your breadboard circuit,
+      but leave the Scope and Ground connected to $v_o(t)$.
+    \end{itemize}
+  \end{itemize}
+\item Connect your micro board's PWM output to the input of your
+  filter ($v_i(t)$).
+  \begin{itemize}
+  \item Connect the {\em ground} of your Micro Board to the ground of
+    the filter circuit on your breadboard.
+  \item Connect the output pin of your PWM channel to the $v_i(t)$
+    input of your circuit. For example, the output pin for PWM Channel
+    7 is Pin 109, accessible from the pin headers on your board.
+  \item Connect your other AD2 scope to $v_i(t)$, so you can monitor
+    the PWM signal from your board.
+  \item Your AD2 should already be connected to the ground and
+    $v_o(t)$ output for your filter circuit.
+  \item Configure your PWM Application to generate a 50\% duty cycle
+    at a frequency near the value of $f_c$ you measured above. Confirm
+    that it is working using your AD2 scope.
+  \end{itemize}
+\item Measure the output characteristics of your filter for the input
+  of the 50 \% duty cycle near $f_c$ that we specified above.  We want the
+  startup transients, so we're going to use the scope in one-shot
+  mode:
+  \begin{itemize}
+  \item Click {\em Stop} on the output Scope in Waveforms. Configure
+    the trigger level for the scope to be slightly positive so it will
+    trigger as soon as the PWM signal starts.
+  \item Hold down the center button on your board to inhibit the PWM
+    output.
+  \item Click {\em Single} button in the Scope and immediately release
+    the button on your board to start the PWM signal.
+  \item Your scope should capture the start of the PWM signal and
+    first few cycles of the response.  It should look something like
+    \reffig{wavefc}. Note that you should clearly see the distortion
+    on the rising and trailing edges of the waveform due to the filter.
+    \begin{figure}
+      \includegraphics{wavefc}
+      \caption{Filter Response Near $f_c$}
+      \labfig{wavefc}
+    \end{figure}
+  \end{itemize}
+\item Increase the frequency of your PWM signal by an {\em octave} and
+  measure the results:
+  \begin{itemize}
+  \item Use your Micro application to double the frequency three times
+    (for a total increase of {\em 8 times}).
+  \item Perform the procedure described above to capture the initial
+    response when the PWM signal starts.
+  \item At this higher frequency, you should note that now the DC
+    component is starting to dominate, and the output looks like a DC
+    voltage with some triangular noise (\reffig{wavemeas}).
+    \begin{figure}
+      \includegraphics{wavemeas}
+      \caption{Filter Response Near $8f_c$}
+      \labfig{wavemeas}
+    \end{figure}
+    \begin{kaobox}
+      Take a screenshot of your {\em Waveforms} interface with the
+      waveform showing.  Name it \texttt{8fc}.
+    \end{kaobox}
+  \item Take the following measurements (at 50\% duty):
+    \begin{itemize}
+    \item {\em Settling Time:} the amount of time from when the input
+      signal starts to when the output stabilizes to a steady state
+      alternating between constant maxima and minima.
+    \item {\em Ripple} - The difference between the maximum
+      and minumum output voltages after the output stabilizes.
+    \item {\em Average Voltage} - The average output voltage after it
+      stabilizes.
+    \end{itemize}
+  \item Now, start the scope running continuously by clicking the {\em
+      Run} button\sidenote{If you use the Measurement pane ({\em
+        View$\rightarrow$Measurement}), the {\em Peak2Peak} and {\em Average}
+      measurements are helpful in this section.}.  Measure the Ripple
+    and Average voltages for duties of 0\%, 20\%, 40\%, 60\%, 80\% and
+    100\%.
+    \begin{kaobox}
+      Record the results measured above for the {\em $8f_c$} frequency
+      in your results document.
+    \end{kaobox}
+  \end{itemize}
+\item Repeat the previous steps for a higher frequency:
+  \begin{itemize}
+  \item Increase your PWM frequency by another octave (to
+    approximately 64 times $f_c$) and restore the duty to 50\%.
+  \item Measure the Settling Time, Ripple, and stable Average Voltage
+    as above.
+    \begin{kaobox}
+      Take a screenshot of the initial response and name it \texttt{64fc}
+    \end{kaobox}
+  \item Measure the results for different Duty settings, as described above.
+    \begin{kaobox}
+      Record the results for the {\em $64f_c$} frequency
+      in your results document.
+    \end{kaobox}
+  \end{itemize}
+\end{enumerate}
 
 \begin{kaobox}
-    Upload the screenshots that you took during this exercise to the
+  \textbf{When you have completed the procedure above, submit your
+    work as follows:}
+  \begin{itemize}
+  \item Make a brief video of your program functioning.  Ensure you
+    demonstrate all the buttons and it is clear that the system is
+    functioning as specified.
+  \item Upload your Lab source code to the Moodle Dropbox, following
+    your normal submission rules.
+  \item Upload the screenshots that you took during this exercise to the
     Moodle dropbox. Do not zip them together, just upload the individual
-    images.
-  \end{kaobox}
+    images, following the specified naming conventions.
+  \item Upload a PDF of your results document, naming it \texttt{results.pdf}
+  \end{itemize}
+\end{kaobox}
 
-  \appendix
-  \section{Appendix}
+\section{Results}
 
-  For those liking some rigour with their formulae, we can calculate the
-  Fourier Series for a pulsetrain as follows:
+You should have discovered that for a PWM frequency significantly
+higher than the $f_c$ of the filter, you could generate a DC voltage
+with minimal ripple, and that modifying the duty cycle gives you
+precise control over its magnitude.
+
+One sighnificant drawback to this approach is the settling time. In a
+real application, you would need to ensure that the output voltage had
+time to settle every time you changed the duty.  While this technique
+allows us pretty fine control of the average voltage, it doesn't
+permit us to make rapid changes to that voltage.
+
+Later in this and other courses, you'll learn other techniques and
+devices for generating analog signals from your digital microcontroller.
+
+%\appendix
+%\section{Appendix}
+
+%For those liking some rigour with their formulae, we can calculate the
+%Fourier Series for a pulse train as follows:
 
 
 
-  % ----------------------------------------------------------------------------------------
-  %	BIBLIOGRAPHY
-  % ----------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------
+%	BIBLIOGRAPHY
+% ----------------------------------------------------------------------------------------
 
-  % The bibliography needs to be compiled with biber using your LaTeX
-  % editor, or on the command line with 'biber main' from the template
-  % directory
+% The bibliography needs to be compiled with biber using your LaTeX
+% editor, or on the command line with 'biber main' from the template
+% directory
 
-  \printbibliography[title=References] % Set the title of the bibliography and print the references
+\printbibliography[title=References] % Set the title of the bibliography and print the references
 
 \end{document}
