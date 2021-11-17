@@ -53,7 +53,7 @@ void main(void)
   SWL_Init();
   TMR_Init(eTMR_Prescale_128, 0, 0, eTMR_Pin_Toggle);
   SEG_Init();
-  LCD_Init();
+  LCD_Init_Simon();
 
   /////////////////////////////////////////////////////////////////////////////
   // main program loop
@@ -122,7 +122,7 @@ void main(void)
         // Use LEDs to display 3 lsb on count
         SWL_SetLEDs(counter % 8);
         if (!(counter % 8)){
-          LCD_AddrXY(0,0); //Top left
+          LCD_AddrRC(0,0); //Top left
           LCD_Data('0' + (counter/8)%10); //ASCII offset trick.
         }
         SEG_16H(counter,0);

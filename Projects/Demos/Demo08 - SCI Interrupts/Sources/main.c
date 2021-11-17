@@ -80,7 +80,7 @@ int main(void)
                  // timers)
   SWL_Init();    // Standard initialization for switches and LEDs
   SEG_Init();    // Standard initialization for 7-segment displays
-  LCD_Init();    // Standard initialization for LCD
+  LCD_Init_Simon();    // Standard initialization for LCD
 
   LCD_DispControl(42, 13); // Blinkencursor
 
@@ -113,13 +113,15 @@ int main(void)
   SCI0BD = 130;             // 9600 Baud is 20 M / (9600 * 16) = 130.2
   SCI0CR1 = 0b00000000;     // Use 8N1 Framing (the default)
   SCI0CR2 = 0b00001100;     // Enable Tx/Rx on SCI0 (my dB9 port), no interrupts
+  SCI0CR2_RIE = 1;          // Enable receive buffer full interrupts
 
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
 
-  for (;;)
+  for (;;) { 
     asm wai; //Just wait for interrupts
+  }
 }
 /////////////////////////////////////////////////////////////////////////////
 // Functions
@@ -154,7 +156,7 @@ interrupt VectorNumber_Vsci0 ISR_SCI0 (void)
 }
 
 //Periodic Timer Event Handler
-interrupt VectorNumber_Vtimch0 void IOC0 (void)
+interrupt VectorNumber_Vpit0 void IOC0 (void)
 {
     //Local static to keep track of which character we
     //are on in our message
