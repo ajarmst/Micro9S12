@@ -1,10 +1,9 @@
 /////////////////////////////////////////////////////////////////////////////
-// HC12 Program:  Demo 8 - Serial Interrupts
+// HC12 Program:  Demo 9 - Basic ADC
 // Processor:     MC9S12XDP512
 // Bus Speed:     20 MHz (Requires Active PLL)
 // Author:        AJ Armstrong
-// Details:       Demonstrates basic SCI operation using the DB-9 connector
-//                using interrupts.
+// Details:       Demonstrates basic use of ADC channel 0.
 // Date:          25 Oct 2021
 // Revision History :
 /////////////////////////////////////////////////////////////////////////////
@@ -50,6 +49,8 @@ const float kVref = 5.115;
 
 int main(void)
 {
+
+  unsigned int i = 0; //Loop counter
   _DISABLE_COP();
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
 
@@ -79,11 +80,14 @@ ATD0CTL5 = 0b10110000; //fill from bottom, sample all 8, continuous, right just
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
 
-  for (;;) 
-  {
-    (void) sprintf(szBuffer,"%6.2f V", (ADVal[0] / 1024.0) * kVref);
-    SEG_16D(ADVal[0],0);
-    LCD_StringRC(0,0,"This is a test");
+  for (i=0;;++i) 
+  {  
+    SEG_16D(ADVal[0],0);      // Show raw score on SEGs
+    if (!(i % 1000)) // Only go every 1000th iteration 
+    {
+      (void) sprintf(szBuffer,"%6.2f V", (ADVal[0] / pow(2,10)) * kVref);
+      LCD_StringRC(0,0,szBuffer);
+    }
   }
 }
 /////////////////////////////////////////////////////////////////////////////
