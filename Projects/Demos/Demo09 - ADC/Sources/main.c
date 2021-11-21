@@ -50,6 +50,7 @@ const float kVref = 5.115;
 
 int main(void)
 {
+  unsigned int i = 0; //Counter for main loop
   _DISABLE_COP();
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
 
@@ -79,11 +80,14 @@ ATD0CTL5 = 0b10110000; //fill from bottom, sample all 8, continuous, right just
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
 
-  for (;;) 
+  for (i=0;;++i) //Loop forever but keep track of how many loops in i 
   {
-    (void) sprintf(szBuffer,"%6.2f V", (ADVal[0] / 1024.0) * kVref);
-    SEG_16D(ADVal[0],0);
-    LCD_StringRC(0,0,"This is a test");
+    SEG_16D(ADVal[0],0); 
+    //Only update the LCD every 1000 loops
+    if(!(i%1000)) {
+        (void) sprintf(szBuffer,"%6.2f V", (ADVal[0] / 1024.0) * kVref);
+        LCD_StringRC(0,0,szBuffer);
+    }
   }
 }
 /////////////////////////////////////////////////////////////////////////////
