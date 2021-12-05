@@ -51,6 +51,8 @@ int main(void)
 {
   unsigned int i = 0; //Counter for main loop
   unsigned int j = 0; //Counter for SCI updates
+  char c = 0; //Holder for calculated character
+
   _DISABLE_COP();
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
 
@@ -114,17 +116,63 @@ int main(void)
   PITCFLMT = 0b10100000;
 
   /////////////////////////////////////////////////////////////////////////////
+  // Configure PWM Channel.
+  /////////////////////////////////////////////////////////////////////////////
+  // channel 7 is a B channel!
+  // set Clock B to divide by 2 (8.3.2.4)
+  PWMPRCLK &= 0b10001111;
+  PWMPRCLK |= 0b00000000; // 2^1 = 2 (upper nibble for B)
+  // set Clock SB to divide by 2 (8.3.2.10)
+  PWMSCLB = 5; // remember: it does x 2
+  // must use fast clocks if PER is high (lots of counts)
+  // select Clock SB for channel 2 (8.3.2.3)
+  PWMCLK_PCLK7 = 1; // 1 means use clock SB
+  // set polarity as start low, go high (does not matter here) (8.3.2.2)
+  PWMPOL_PPOL7 = 1;
+  SWL_ClearLEDs();
+  SWL_SetLEDs(eGreen);
+  // program period (8.3.2.13
+  //PWMPER6 = 0x80;
+  //PWMPER7 = 0x00;
+  //or
+  PWMPER67 = 1000; // nice, support file has 16-bit registers defined
+  // program duty (8.3.2.14)
+  //PWMDTY6 = 0x40; // half period, so 50% duty
+  //PWMDTY7 = 0x00;
+  PWMDTY67 = 500; // 16-bit values provide *much* higher control over period and duty ratio
+  // set as a 16-bit channel (the actual 16-bit concatenation)
+  PWMCTL_CON67 = 1;
+  // enable channel (8.3.2.1)
+  PWME_PWME7 = 1;
+
+  /////////////////////////////////////////////////////////////////////////////
+  // Configure Port J interrupts (PJ0, PJ1 buttons).
+  /////////////////////////////////////////////////////////////////////////////
+
+  //Clear any pending interrupts on J0:1
+  PTJ &= 0b11111100;
+  //Configure J0:1 as inputs
+  DDRJ &= 0b11111100;
+  //Configure J0:1 to trigger on rising edge (button press)
+  PPSJ |= 0b00000011;
+
+  //Configure J0:1 to cause interrupts
+  PIEJ |= 0b00000011;
+
+  /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
 
   for (i = 0 ; ; ++i)
    {
-     SEG_16H(i,0);
-     SEG_16H(j,1);
-
+     SEG_16H(ADVal[5],0);
+     PWMDTY67 = (unsigned int)((ADVal[5]/1024.0)*81 + 10)*10;
      if (bPIT && SCI0SR1) //Can I send?
        {
-         SCI0DRL = TCNT%26 + 'A';
+         //         SCI0DRL = TCNT%26 + 'A';
+         c = 'A' + (char) (ADVal[5] / 1024.0 * 26);
+         SCI0DRL = c;
+         SEG_16H(c,1);
          bPIT = 0;
          j++;
        }
@@ -169,4 +217,27 @@ interrupt VectorNumber_Vpit0 void IOC0 (void)
   PITTF = PITTF_PTF0_MASK;
   // Set Flag
   bPIT = 1;
+}
+
+/***** Port J Event Handler *****/
+interrupt VectorNumber_Vportj void IntJ (void)
+{
+  //We need to figure out what caused the interrupt
+  if (PIFJ_PIFJ0) //It was pin 0
+    {
+      //Use Negative Polarity
+      PWMPOL_PPOL7 = 0;
+      SWL_ClearLEDs();
+      SWL_SetLEDs(eRed);
+      PIFJ = PIFJ_PIFJ0_MASK; //Ack by clearing THAT BIT ONLY
+    }
+
+  if (PIFJ_PIFJ1) // It was pin 1
+    {
+      //Use Positive Polarity
+      PWMPOL_PPOL7 = 1;
+      SWL_ClearLEDs();
+      SWL_SetLEDs(eGreen);
+      PIFJ = PIFJ_PIFJ1_MASK; //Ack by clearing THAT BIT ONLY
+    }
 }
