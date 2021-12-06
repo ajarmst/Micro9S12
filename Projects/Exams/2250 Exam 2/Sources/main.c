@@ -1,10 +1,10 @@
 /////////////////////////////////////////////////////////////////////////////
-// HC12 Program:  Demo 9 - Basic ADC
+// HC12 Program:  CMPE2250 Exam 2 Solution
 // Processor:     MC9S12XDP512
 // Bus Speed:     20 MHz (Requires Active PLL)
 // Author:        AJ Armstrong
-// Details:       Demonstrates basic use of ADC channel 0.
-// Date:          25 Oct 2021
+// Details:       Quick and Dirty Exam Solution
+// Date:          6 DEc 2021
 // Revision History :
 /////////////////////////////////////////////////////////////////////////////
 
