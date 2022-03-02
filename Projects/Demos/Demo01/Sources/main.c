@@ -1,18 +1,19 @@
 /////////////////////////////////////////////////////////////////////////////
 // HC12 Program:  Demo 01 - GPIO
 // Processor:     MC9S12XDP512
-// Bus Speed:     20 MHz (Requires Active PLL)
+// Bus Speed:     20 MHz (Requires Active PLL) (initially disabled)
 // Author:        AJ Armstrong
 // Details:       Fork of ICA 01 for GPIO Demonstration
-// Date:          29 Jan 2021
+// Date:          25 Jan 2022
 // Revision History :
 //    20210129.0 - Initial port of code from ICA 02
 //    20210129.1 - First use of code for live demonstration
 //    20210222.2 - Added PLL support.
+//    20220125.0 - Reset for new class.
 /////////////////////////////////////////////////////////////////////////////
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
-#include "pll.h" /* Adjust clock speed */
+//#include "pll.h" /* Adjust clock speed */
 
 // other system includes or your includes go here
 //#include "stdlib.h"
@@ -26,8 +27,6 @@
 // Global Variables
 /////////////////////////////////////////////////////////////////////////////
 
-uint iRed = 0;
-
 /////////////////////////////////////////////////////////////////////////////
 // Constants
 /////////////////////////////////////////////////////////////////////////////
@@ -37,6 +36,9 @@ uint iRed = 0;
 /////////////////////////////////////////////////////////////////////////////
 void main(void)
 {
+
+  unsigned int i = 0;
+
   // main entry point
   _DISABLE_COP();
   EnableInterrupts;
@@ -45,27 +47,32 @@ void main(void)
   // one-time initializations
   /////////////////////////////////////////////////////////////////////////////
 
-  PLL_To20MHz();
-  PT1AD1 &= 0x1F;
-  DDR1AD1 = 0xE0;
-  ATD1DIEN1 |= 0x1F;
+
+  //PT1AD1 rygULDRM
+  //(1) Set initial state turn off LEDs = 000xxxxx
+  PT1AD1 = 0b00000000;
+
+  //(2) Set data direction (inputs = 11100000)
+  DDR1AD1 = 0b11100000; // Or 0xE0 
+
+  //(3) Turn on my GPIO for Port AD1
+  ATD1DIEN1 = 0b0001111;
 
   /////////////////////////////////////////////////////////////////////////////
   // main program loop
   /////////////////////////////////////////////////////////////////////////////
-  for (;;)
+  for (i = 0; ; i++)
   {
-    static uint uiCounter = 0;
-
-    if(!++uiCounter)
-    {
-      if(++iRed == 10)
+      if (~(i % 100000))
       {
-        iRed = 0;
-        if(PT1AD1 & 1) //is middle button down?
-          PT1AD1 ^= 0xE0;
+        // Toggle Yello
+        PT1AD1 ^= 0b01000000;
+        if(PT1AD1 & 0b00000001) //Middle down
+          PT1AD1 |= 0b10000000; // Red on
+          else
+          PT1AD1 &= ~(0b10000000); //Red off
+
       }
-    }
   }
 }
 
