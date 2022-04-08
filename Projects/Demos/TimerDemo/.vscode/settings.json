@@ -1,5 +1,6 @@
 {
     "files.associations": {
         "swled.h": "c"
-    }
+    },
+    "editor.fontSize": 12
 }
