@@ -51,6 +51,22 @@ byte SWL_GetSwitchesDelay(byte ms) {
   TMR_Sleep(ms);
   return SWL_GetSwitches() & state; //Only switches that are 1 at beginning and after ms
 }
+ //Return a byte with bits set only if a leading edge (up then down)
+byte SWL_GetSwitchesEdge()
+{
+  //We need to track state.  Could use a global variable, but best of both worlds
+  //if we use a static state tracker.
+  static byte lastState = 0; // What were the buttons last time?
+  byte retnState = 0; //Store my return value
+  byte currState = SWL_GetSwitchesDelay(10); // 10 ms debounce
+  //Want a one in the return state iff it was 0 and is now a 1. 
+  //Easy peasy with bitwise ops:
+  retnState = ~lastState & currState;
+  //update state
+  lastState = currState;
+  //return results
+  return retnState;
+}
 
 // Manipulate all 3 at once
 void  SWL_SetLEDs(uint mask){

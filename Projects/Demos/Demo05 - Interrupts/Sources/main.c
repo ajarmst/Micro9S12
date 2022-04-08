@@ -131,7 +131,7 @@ void main(void)
   PITLD0 = 49999;
 
   //Enable periodic interrupts, count even in WAI, no count in freeze
-  PITCFLMT = 0b10100000;
+  PITCFLMT = 0b10100000; 
 
   /////////////////////////////////////////////////////////////////////////////
   // main program loop

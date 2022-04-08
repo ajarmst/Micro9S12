@@ -37,6 +37,7 @@ typedef enum SWL_LEDS{
 void SWL_Init(void); // Set up GPIO port
 byte SWL_GetSwitches(void);  //Returns an octal value for switch states
 byte SWL_GetSwitchesDelay(byte ms);  //As above, but ! only set if switch is still on after delay
+byte SWL_GetSwitchesEdge(); //Debounced leading edge
 void SWL_SetLEDs(uint mask); //Sets leds to state described by mask
 void SWL_ClearLEDs (void); //clears (shuts off) all 3 LEDs
 void SWL_ToggleLEDs (int LEDs); //Toggle specified LED(s)
