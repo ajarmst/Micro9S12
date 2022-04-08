@@ -1,76 +1,49 @@
 /////////////////////////////////////////////////////////////////////////////
 // Processor:     MC9S12XDP512
-// Bus Speed:     8 or 20 MHz (Later Requires Active PLL)
+// Bus Speed:     20 MHz (Requires Active PLL)
 // Author:        AJ Armstrong
-// Details:       Switch and indicator LED library
-// Revision History:
-// May 9th 2014 - Initial Port to C - Simon Walker
-// June 2018 - Minor change to AnyButton, typedef on enum added
-// Oct 2018 - Added enum switch function, separated debounce/non-debounce versions
-// Dec 2020 - Simplified function names
-// Sep 2021 - Debounce option added to Transition
-// Jan 2022 - Fork by aja for 1212
+// Details:       Functions for Demonstrating GPIO Switch and LED manip.
+// Revision History
+//      Created:  7 Feb 2021
+//      Rev. 01: Added comments to show different mask techniques
 /////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////
-// Types
-///////////////////////////////////////////////////////////////
+#pragma once
+#ifndef SWLEDH
+#define SWLEDH
 
 typedef unsigned int uint;
-typedef unsigned char byte;
 
-// Mask values for LEDs
-typedef enum eSWLLED
-{
-  SWLRed     = 0b10000000,
-  SWLYellow  = 0b01000000,
-  SWLGreen   = 0b00100000,
-  SWLAll = 0b11100000
-} eSWLLED;
+typedef enum eSWL_SWITCHES{
+  eMiddle = 1, //0b0001
+  eRight = 2,  //0b0010
+  eDown = 4,   //0b0100
+  eLeft = 8,   //0b1000
+  eUp = 16,    //0b0001 0000
+  eAllSwitches = 31 //Sum of above = 2 to the 5th -1 0010 0000 - 1 = 0001 1111
+} SWL_SWITCHES;
 
-// Mask values for Switches
-typedef enum eSWLSwitch 
-{
-  SWLMiddle  = 0b00000001,
-  SWLRight= 0b00000010,
-  SWLDown = 0b00000100,
-  SWLLeft = 0b00001000,
-  SWLUp   = 0b00010000, 
-  SWLAny = 0b00011111
-} eSWLSwitch;
 
-///////////////////////////////////////////////////////////////
-// Globals
-///////////////////////////////////////////////////////////////
+typedef enum SWL_LEDS{
+  eGreen = 32,
+  eYellow = 64,
+  eRed = 128,
+  eAllLEDs = 224 //Sum of the above
+} SWL_LEDS;
 
 /////////////////////////////////////////////////////////////////////////////
 // Library Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
-///////////////////////////////////////////////////////////////
-// Initialization - must be called to init port PT1AD1
-///////////////////////////////////////////////////////////////
-
-int SWLInit (void); //Returns 0 for success or error code.
-
-///////////////////////////////////////////////////////////////
-// Bitwise manipulation functions for PT1AD1
-///////////////////////////////////////////////////////////////
-
-//SWLRead returns the state of the port bits in the mask
-//possibly after a debounce delay for buttons.
-int SWLRead (byte mask); //True if any bit in mask is set
-int SWLSet (byte mask); //Returns current state of PT1AD1
-int SWLClear (byte mask); //Returns current state of PT1AD1
-int SWLToggle (byte mask); //Returns current state of PT1AD1
-
-// is a specific switch being pushed? (T/F)
-// in this case, only true if ALL bits in switch are
-// set. i.e. if two bits set in switch, both switches
-// are down.
-int SWLPressed (eSWLSwitch button);
+void SWL_Init(void); // Set up GPIO port
+byte SWL_GetSwitches(void);  //Returns an octal value for switch states
+byte SWL_GetSwitchesDelay(byte ms);  //As above, but ! only set if switch is still on after delay
+void SWL_SetLEDs(uint mask); //Sets leds to state described by mask
+void SWL_ClearLEDs (void); //clears (shuts off) all 3 LEDs
+void SWL_ToggleLEDs (int LEDs); //Toggle specified LED(s)
 
 /////////////////////////////////////////////////////////////////////////////
 // Hidden Helpers (local to implementation only)
 /////////////////////////////////////////////////////////////////////////////
+
+#endif
 

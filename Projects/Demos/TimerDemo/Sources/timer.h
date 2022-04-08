@@ -1,97 +1,88 @@
-/////////////////////////////////////////////////////////////////////////////
+//~///////////////////////////////////////////////////////////////////////////
 // Processor:     MC9S12XDP512
 // Bus Speed:     20 MHz (Requires Active PLL)
 // Author:        AJ Armstrong
-// Details:       Switch and indicator LED library
-// Revision History:
-// Feb 2022 - Fork by aja for 1212
+// Details:       Functions associated with the use of on-chip timers.
+// Revision History
+//      Created:  27 Feb 2021
+//      Rev. 01: Initial implementation for first demo.
+/////////////////////////////////////////////////////////////////////////////
+//#pragma once
+#ifndef TIMERH
+#define TIMERH
+
+
+#include <hidef.h>      /* common defines and macros */
+
+/////////////////////////////////////////////////////////////////////////////
+// Timer Types
 /////////////////////////////////////////////////////////////////////////////
 
-// Prescaler Constants
-typedef enum eTMRPrescale
-{
-  TMRPrescale1 = 0b000,
-  TMRPrescale2 = 0b001,
-  TMRPrescale4 = 0b010,
-  TMRPrescale8 = 0b011,
-  TMRPrescale16 = 0b100,
-  TMRPrescale32 = 0b101,
-  TMRPrescale64 = 0b110,
-  TMRPrescale128 = 0b111
-} eTMRPrescale;
+typedef unsigned int uint;
+typedef unsigned char byte;
+typedef unsigned long ulong;
 
-// Options for OC Pin Behaviour
-typedef enum eTMRPinAction
-{
-  TMRPinDisco = 0b00,
-  TMRPinToggle = 0b01,
-  TMRPinClear = 0b10,
-  TMRPinSet = 0b11
-} eTMRPinAction;
+// not specifically useful, but documents code a little better
+typedef enum eTMR_Prescale
+  {
+    eTMR_Prescale_1 = 0,
+    eTMR_Prescale_2 = 1,
+    eTMR_Prescale_4 = 2,
+    eTMR_Prescale_8 = 3,
+    eTMR_Prescale_16 = 4,
+    eTMR_Prescale_32 = 5,
+    eTMR_Prescale_64 = 6,
+    eTMR_Prescale_128 = 7
+  } eTMR_Prescale;
 
-// Identifiers for which OC channel is being used
-typedef enum eTMROC
-{
-  TMROC0 = 0b00000001,
-  TMROC1 = 0b00000010,
-  TMROC2 = 0b00000100,
-  TMROC3 = 0b00001000,
-  TMROC4 = 0b00010000,
-  TMROC5 = 0b00100000,
-  TMROC6 = 0b01000000,
-  TMROC7 = 0b10000000
-} eTMROC;
+// actions pins can take on compare event
+typedef enum eTMR_PinAction
+  {
+    eTMR_Pin_Disco = 0,
+    eTMR_Pin_Toggle = 1,
+    eTMR_Pin_Clear = 2,
+    eTMR_Pin_Set = 3
+  } eTMR_PinAction;
 
 // Errors and return values
-typedef enum eTMRResult
+typedef enum eTMR_Result
   {
-    TMRSuccess = 0,
-    TMRGeneralError = -1,
-    TMRInvalid = -2,
-    TMROutOfRange = -3
-  } eTMRResult;
-
-///////////////////////////////////////////////////////////////
-// Globals
-///////////////////////////////////////////////////////////////
+    eTMR_Success = 0,
+    eTMR_GeneralError = -1,
+    eTMR_Invalid = -2,
+    eTMR_OutOfRange = -3
+  } eTMR_Result;
 
 /////////////////////////////////////////////////////////////////////////////
-// Library Prototypes
+// PLL Globals
 /////////////////////////////////////////////////////////////////////////////
 
-// Inialize timer with prescale
-// NB: WILL MODIFY CURRENT PRESCALER SETTINGS
-int TMRInit (
-      unsigned int busClock, // current bus clock speed in MHz (typically 8 or 20)
-      eTMRPrescale prescale, // enum specifying OC timer speed (busclock/2^n)
-      eTMROC channel, // which OC timer channel to use (typically 0)
-      unsigned int offset, // initial offset from TCNT (first event time) in ticks
-      int enableInt, // flag for enabling interrupts
-      eTMRPinAction pinAction); // action pin should take on event
+extern long gTMR_Prescale;
 
-// Configure a timer event 
-// return >0 == offset for next event with the same duration
-// Leverages above for initialization
-// NB: WILL MODIFY CURRENT PRESCALER SETTINGS
-unsigned int TMRInitms (
-      unsigned int busClock, // current bus clock speed in MHz (typically 8 or 20)
-      eTMROC channel, // which OC timer channel to use (typically 0)
-      unsigned int duration, // requested delay in ms
-      int enableInt,              // enable interrupts?
-      eTMRPinAction pinAction); // action pin should take on event
 
-// Blocking delay for x ms - REQUIRES PRE-INITIALIZATION FROM ONE OF THE ABOVE
-// Calculates delays based on current prescaler and bus settings
+/////////////////////////////////////////////////////////////////////////////
+// Timer Function Prototypes
+/////////////////////////////////////////////////////////////////////////////
+
+// timer general (uses OC0)
+// prescale value as 2^N (0 - 7 as argument = bus / (1 to 128)) in general,
+// In general, 7 would be used (div by 128)
+//  now uses enum, so division value is readily documented
+// uiOffset is initial offset from TCNT (first event time)
+// enableInt is flag for enabling interrupts on OC0
+// pin action is action pin should take on event
+int TMR_Init (int prescale, unsigned int count, int enableInt, int pinAction);
+
+// blocking delay for x ms - requires previous InitTimer call
+// calculates values required to generate 1ms delay (may not be perfectly accurate)
+//  then loops ms times
 // return error code (-1) on error
 // uses OC6, no pin action for timing
-// leverages TMRInitms above
-int TMRSleep (
-      unsigned int duration); // Duration in ms
+int TMR_Sleep (unsigned int ms);
 
 
 /////////////////////////////////////////////////////////////////////////////
-// Hidden Helpers (local to implementation only)
+// Helper Functions
 /////////////////////////////////////////////////////////////////////////////
 
-
-
+#endif

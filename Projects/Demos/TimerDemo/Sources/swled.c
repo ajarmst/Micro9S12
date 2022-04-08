@@ -1,7 +1,7 @@
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" /* derivative-specific definitions */
-
 #include "swled.h"
+#include "timer.h"
 
 // other includes, as *required* for this implementation
 
@@ -14,60 +14,66 @@
 /////////////////////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////////////////////
-// Constants
+// constants
 /////////////////////////////////////////////////////////////////////////////
 
-///////////////////////////////////////////////////////////////
-// Initialization - must be called to init port PT1AD1
-///////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
+// function implementations
+/////////////////////////////////////////////////////////////////////////////
 
-int SWLInit (void) //Returns 0 for success or error code.
-{
-  PT1AD1 &= 0x1f; //Set initial LED
-  DDR1AD1 = 0xE0; //Set data direction
-  ATD1DIEN1 |= 0x1F; // Enable digital input for buttons
-  return 0;
-}
-///////////////////////////////////////////////////////////////
-// Bitwise manipulation functions for PT1AD1
-///////////////////////////////////////////////////////////////
 
-//SWLRead returns the state of the port bits in the mask
-//possibly after a debounce delay for buttons.
-//Returns 1 if button(s) down, else 0
-int SWLRead (byte mask) //True if any bit in mask is set
+//Set up switch and led GPIO port
+void SWL_Init(void)
 {
-  return PT1AD1 & mask ? 1 : 0;
+  PT1AD1 &= 0x1F;
+  DDR1AD1 = 0xE0;
+  ATD1DIEN1 |= 0x1F;
+
+  //Port should be set up. Shut off
+  //the LEDs if they're on for some reason
+  SWL_SetLEDs(0);
 }
 
-int SWLSet (byte mask) //Returns current state of PT1AD1
-{
-  //Set the bits that are one in my mask
+//Return the current state of all 5 switches
+byte SWL_GetSwitches(void) {
+  // return switch state, masked.
+  return PT1AD1 & 0x1F; //0b0001 1111
+}
+
+//Return the current state of all 5 switches
+//but a 1 requires that switch  was high both at
+//the call and after argument miLliseconds.
+//Uses timer, assumes it is set up.
+byte SWL_GetSwitchesDelay(byte ms) {
+  // return switch state, masked.
+  byte state = SWL_GetSwitches(); //initial read
+  //Wait for argument ms;
+  TMR_Sleep(ms);
+  return SWL_GetSwitches() & state; //Only switches that are 1 at beginning and after ms
+}
+
+// Manipulate all 3 at once
+void  SWL_SetLEDs(uint mask){
+  // int inState, outState;
+  SWL_ClearLEDs();
+  //inState = PT1AD1;
+  //mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move
   PT1AD1 |= mask;
-  return PT1AD1; 
 }
 
-int SWLClear (byte mask) //Returns current state of PT1AD1
+// turn off all LEDs
+void SWL_ClearLEDs (void){
+  //At least three ways to do this...
+  //PT1AD1 &= 0x1F;
+  //PT1AD1 &= ~(eRed | eYellow | eGreen);
+  PT1AD1 &= ~eAllLEDs;
+}
+
+//Toggle specified LED(s)
+void SWL_ToggleLEDs (int LEDs)
 {
-  PT1AD1 &= ~(mask);
-  return PT1AD1;
+  if (LEDs <= eAllLEDs && LEDs >= eGreen) //Make sure its LEDs
+  {
+    PT1AD1 ^= LEDs;
+  }
 }
-
-int SWLToggle (byte mask) //Returns current state of PT1AD1
-{
-  PT1AD1 ^= mask;
-  return PT1AD1;
-}
-
-// is a specific switch being pushed? (T/F)
-// set. i.e. if two bits set in switch, both switches
-// are down.
-int SWLPressed (byte mask)
-{
-  return (PT1AD1 & mask) == mask;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// Hidden Helpers (local to implementation only)
-/////////////////////////////////////////////////////////////////////////////
-

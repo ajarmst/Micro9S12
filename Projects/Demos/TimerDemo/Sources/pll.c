@@ -1,5 +1,5 @@
 #include "pll.h"
-//#include "timer.h"
+#include "timer.h"
 
 //Global variables
 long gPLL_CurrentBusSpeed = ePLL_Error_PLLUninitialized ;
@@ -27,7 +27,7 @@ ePLL_Result PLL_SetBusSpeed(ePLL_Speed speed)
   // now that we are locked, use PLLCLK/2 for bus (20MHz)
   CLKSEL_PLLSEL = 1; // 2.3.2.6
   //Set my global variable
-  (void) PLL_GetCurrentBusSPeed();
+  PLL_GetCurrentBusSPeed();
   return ePLL_Success;
 }
 
@@ -68,5 +68,5 @@ void PLL_To20MHz (void)
   // now that we are locked, use PLLCLK/2 for bus (20MHz)
   CLKSEL_PLLSEL = 1; // 2.3.2.6
   //Set my global variable
-  (void) PLL_GetCurrentBusSPeed();
+  PLL_GetCurrentBusSPeed();
 }
