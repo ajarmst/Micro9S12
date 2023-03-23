@@ -59,7 +59,7 @@ byte SWL_GetSwitchesEdge()
   static byte lastState = 0; // What were the buttons last time?
   byte retnState = 0; //Store my return value
   byte currState = SWL_GetSwitchesDelay(10); // 10 ms debounce
-  //Want a one in the return state iff it was 0 and is now a 1. 
+  //Want a one in the return state iff it was 0 and is now a 1.
   //Easy peasy with bitwise ops:
   retnState = ~lastState & currState;
   //update state
@@ -72,7 +72,7 @@ byte SWL_GetSwitchesEdge()
 void  SWL_SetLEDs(uint mask){
   // int inState, outState;
   SWL_ClearLEDs();
-  //inState = PT1AD1;
+  //inState = PT1AkD1;
   //mask = (mask << 5) & 0xE0; //LED bits are left of Switch bits, mask and move
   PT1AD1 |= mask;
 }
