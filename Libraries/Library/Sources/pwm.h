@@ -112,9 +112,9 @@ int PWM_Init(ePWM_Channel chan, // Which channel
              ePWM_Resolution res, // 8 or 16 bit?
              ePWM_DutyPolarity pol, // Is duty a 1 or a 0
              ePWM_Range range); // Percent or hex
-             
 
-//The helper function the above would call 
+
+//The helper function the above would call
 int PWM_InitChannel(ePWM_Channel chan, // Which channel
              ePWM_Prescaler prescale,// Prescale from 0 - 7
              unsigned char scale,
@@ -122,7 +122,7 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
              ePWM_DutyPolarity pol, // Is duty a 1 or a 0
              unsigned int period, // number of ticks in period
              unsigned int duty); // number of ticks in duty
-             
+
 //Changes a given channel to a new duty
 //valid range specified by resolution and range
 int PWM_SetDuty(ePWM_Channel chan, unsigned int duty);

@@ -45,7 +45,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 void main(void)
-{ 
+{
   /////////////////////////////////////////////////////////////////////////////
   // Variables
   /////////////////////////////////////////////////////////////////////////////
@@ -53,11 +53,11 @@ void main(void)
   /////////////////////////////////////////////////////////////////////////////
   // One-Time Initializations
   /////////////////////////////////////////////////////////////////////////////
-  _DISABLE_COP();        // No watchdog
-  PLL_To20MHz();                         // Configure the main clock to 20 MHz (implications for timers)
-  SWL_Init();                            // Standard initialization for switches and LEDs
-  SEG_Init();                            // Standard initializaton for 7-seg displays
-  RTI_Init();                            // Initialize RTI timer
+  _DISABLE_COP();  // No watchdog
+  PLL_To20MHz();   // Configure main clock to 20 MHz (implications for timers)
+  SWL_Init();      // Standard initialization for switches and LEDs
+  SEG_Init();      // Standard initializaton for 7-seg displays
+  RTI_Init();      // Initialize RTI timer
 
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
   LCD_Init(); // My current LCD drivers need RTI and interrupts. //FIXME
@@ -75,4 +75,3 @@ void main(void)
     asm WAI; //Wait for something interesting to happen
   }
 }
- 

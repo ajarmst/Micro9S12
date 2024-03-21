@@ -40,7 +40,7 @@ int PWM_Init(ePWM_Channel chan, // Which channel
     switch(range) //Period will be in uSec
     {
         case ePWM_Percent: tickPeriod = freq * 1000000ul / 100ul; break;
-        case ePWM_Hex: 
+        case ePWM_Hex:
             switch (res)
             {
                 case ePWM_8Bit:
@@ -83,29 +83,29 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
 
     //8 or 16 bit?
     if(res) switch (chan)//OK, 16 bit
-    {   
-        case ePWM_Chan0: 
+    {
+        case ePWM_Chan0:
             PWMCTL |= PWMCTL_CON01;
             PWMPER01 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL0_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL0_MASK);
             PWMDTY01 = duty;
             PWME |= PWME_PWME0_MASK;
-        case ePWM_Chan2: 
+        case ePWM_Chan2:
             PWMCTL |= PWMCTL_CON23;
             PWMPER23 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL2_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL2_MASK);
             PWMDTY23 = duty;
             PWME |= PWME_PWME2_MASK;
-        case ePWM_Chan4: 
+        case ePWM_Chan4:
             PWMCTL |= PWMCTL_CON45;
             PWMPER45 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL4_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL4_MASK);
             PWMDTY45 = duty;
             PWME |= PWME_PWME4_MASK;
-        case ePWM_Chan6: 
+        case ePWM_Chan6:
             PWMCTL |= PWMCTL_CON67;
             PWMPER67 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL6_MASK;
@@ -113,7 +113,7 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
             PWMDTY67 = duty;
             PWME |= PWME_PWME6_MASK;
 
-        //case ePWM_chan1: ePWM_chan3: ePWM_chan5: ePWM_chan7: 
+        //case ePWM_chan1: ePWM_chan3: ePWM_chan5: ePWM_chan7:
         default: //Invalid channel for 16-bit
             return ePWM_ERR_InvalidChannel;
     }
@@ -121,49 +121,49 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
     // Set period, polarity, duty, then enable
    else switch(chan) //8-bit
     {
-        case ePWM_Chan0: 
+        case ePWM_Chan0:
             PWMPER0 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL0_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL0_MASK);
             PWMDTY0 = duty;
             PWME |= PWME_PWME0_MASK; break;
-        case ePWM_Chan1: 
+        case ePWM_Chan1:
             PWMPER1 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL1_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL1_MASK);
             PWMDTY1 = duty;
             PWME |= PWME_PWME1_MASK; break;
-        case ePWM_Chan2: 
+        case ePWM_Chan2:
             PWMPER2 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL2_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL2_MASK);
             PWMDTY2 = duty;
             PWME |= PWME_PWME2_MASK; break;
-        case ePWM_Chan3: 
+        case ePWM_Chan3:
             PWMPER0 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL3_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL3_MASK);
             PWMDTY3 = duty;
             PWME |= PWME_PWME3_MASK; break;
-        case ePWM_Chan4: 
+        case ePWM_Chan4:
             PWMPER0 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL4_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL4_MASK);
             PWMDTY4 = duty;
             PWME |= PWME_PWME4_MASK; break;
-        case ePWM_Chan5: 
+        case ePWM_Chan5:
             PWMPER5 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL5_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL5_MASK);
             PWMDTY5 = duty;
             PWME |= PWME_PWME5_MASK; break;
-        case ePWM_Chan6: 
+        case ePWM_Chan6:
             PWMPER6 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL6_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL6_MASK);
             PWMDTY6 = duty;
             PWME |= PWME_PWME6_MASK; break;
-        case ePWM_Chan7: 
+        case ePWM_Chan7:
             PWMPER7 = period;
             if(pol) PWMPOL |= PWMPOL_PPOL7_MASK;
             else PWMPOL &= ~(PWMPOL_PPOL7_MASK);
@@ -209,7 +209,7 @@ int PWM_SetDuty(ePWM_Channel chan, unsigned int duty)
             PWMDTY7= duty; break;
     }
     return 0;
-    
+
 }
 
 //Helper function.  Maps channel to clock.  O is clock A, 1 is clock B
@@ -228,7 +228,7 @@ int TRI_Init(long int colour)
     PWM_InitChannel(ePWM_Chan0,ePWM_PreSc4,50,
             ePWM_8Bit,ePWM_High,0xFF,colour&0x0000FF);
     PWM_InitChannel(ePWM_Chan1,ePWM_PreSc4,50,
-            ePWM_8Bit,ePWM_High,0xFF,(colour&0x00FF00)>>8);        
+            ePWM_8Bit,ePWM_High,0xFF,(colour&0x00FF00)>>8);
     PWM_InitChannel(ePWM_Chan4,ePWM_PreSc4,50,
             ePWM_8Bit,ePWM_High,0xFF,(colour&0xFF0000)>>16);
     return 0;
@@ -253,10 +253,9 @@ int TRI_Cycle(long int colours[], int count, int time)
     TRI_Init(colours[0]);
     for(i = 0; i < count; ++i)
     {
-        if(i) TRI_SetColour(colours[i]); 
+        if(i) TRI_SetColour(colours[i]);
         else TRI_Init(colours[i]);
-        RTI_BlockingDelay(time/count);       
+        RTI_BlockingDelay(time/count);
     }
     return 0;
 }
-
