@@ -65,14 +65,12 @@ void main(void)
   LCD_StringJustify(1,"---------",eLCD_Just_Center); //Second line, centered
 
   // PWM Sanity Check
-  PWM_InitChannel(ePWM_Chan5,ePWM_PreSc8,125,ePWM_8Bit,ePWM_High,100,5);
-
+  //PWM_InitChannel(ePWM_Chan5,ePWM_PreSc8,125,ePWM_8Bit,ePWM_High,100,5);
+  PWM_Init(ePWM_Chan5,100,ePWM_8Bit,ePWM_High,ePWM_Percent);
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
   
-  
-
   for (;;)
   {
     //Tricolour rainbow

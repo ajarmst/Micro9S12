@@ -22,6 +22,9 @@ long int const TRI_Rainbow[] = {TRI_Red,TRI_Orange,TRI_Yellow,
                    TRI_Green,TRI_Blue,TRI_Purple};
 
 //Starts a 50% (approx) duty cycle on the specified pin.
+//does not strive to optimize scale values to be exact by 
+//factoring.  Rather, attempts to select finest resolution
+//possible to reduce maximum error.
 int PWM_Init(ePWM_Channel chan, // Which channel
              unsigned long int freq,// Frequency of waveform (hz)
              ePWM_Resolution res, // 8 or 16 bit?
@@ -29,26 +32,59 @@ int PWM_Init(ePWM_Channel chan, // Which channel
              ePWM_Range range) // Percent or hex
 {
     //Variables
-    unsigned long int tickPeriod = 0; //One tick (in uSec)
-    unsigned char prescale = 0x80; // Used to figure out scale
+    unsigned long int tickFactor = 0; //Number of bus cycles per single PWM cycle
+    unsigned char prescale = 0x01; // Prescaler value (0-7)
+    unsigned long int scale = 1; //Scale value (8 or 16-bit) ; 
 
     //Initial checks
     if (gPLL_CurrentBusSpeed < 0) // PLL not set up yet
         return ePWM_Err_PLL;
 
-    //OK, calculate my tick size for the selected frequency, range
+    //(1) Calculate my tick facto for the selected frequency, range
+    //    Tick factor is the number of bus frequency cycles for a 
+    //    duty of 1 unit (percent or hex). Eg, how many bus cycles on
+    //    for a duty of 1%.
+
     switch(range) //Period will be in uSec
     {
-        case ePWM_Percent: tickPeriod = freq * 1000000ul / 100ul; break;
+        case ePWM_Percent: tickFactor = gPLL_CurrentBusSpeed /(freq * 100ul); break;
         case ePWM_Hex:
             switch (res)
             {
                 case ePWM_8Bit:
-                    tickPeriod = freq * 1000000ul / 256ul; break;
+                    tickFactor =  gPLL_CurrentBusSpeed / (freq * 256ul); break;
                 case ePWM_16bit:
-                    tickPeriod = freq * 1000000ul / 65536ul; break;
+                    tickFactor =  gPLL_CurrentBusSpeed / (freq * 65536ul); break;
             }
     }
+    //Can we even do this frequency at the specified resolution and range?
+    if (!tickFactor) return ePWM_Err_FreqOutofRange;
+
+    //(2) Calculate smallest prescale (0-7) that will permit a scale that fits 
+    //    into the available register range (256 max for 8-bit, 65536 for 16-bit).
+    //    Associated scale value is generated as a side effect.
+    
+    switch(res)
+    {
+        case ePWM_8Bit:
+            while ((scale = (tickFactor / (0x01ul << prescale))) > 0xFF 
+                        && prescale < 8)
+                prescale++;
+            if(scale > 0xFF) return ePWM_Err_FreqOutofRange;
+            break; 
+        case ePWM_16Bit:
+            while ((scale = (tickFactor / (0x01ul << prescale))) > 0xFFFF 
+                    && prescale < 8)
+                prescale++;
+            if(scale > 0xFFFF) return ePWM_Err_FreqOutofRange;
+            break; 
+    }
+    //Can we even do this frequency at the specified resolution and range?
+    if (prescale >= 8) return ePWM_Err_FreqOutofRange;
+
+    //Ok, if we're here, we should be able to use the values we just calculated:
+    //last term is just a quick and dirty '50%' (i.e. range/2).
+    return PWM_InitChannel(chan,prescale,scale,res,pol,range,range>>1);
 }
 
 //Meant to be called from above.
