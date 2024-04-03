@@ -75,7 +75,7 @@ typedef enum ePWM_Range
 typedef enum ePWM_Resolution
 {
     ePWM_8Bit = 0,
-    ePWM_16bit = 1
+    ePWM_16Bit = 1
 } ePWM_Resolution;
 
 
@@ -108,7 +108,7 @@ extern long int const TRI_Rainbow[];
 
 //Starts a 50% (approx) duty cycle on the specified pin.
 int PWM_Init(ePWM_Channel chan, // Which channel
-             unsigned int freq,// Frequency of waveform (best attempt)
+             unsigned long int freq,// Frequency of waveform (best attempt)
              ePWM_Resolution res, // 8 or 16 bit?
              ePWM_DutyPolarity pol, // Is duty a 1 or a 0
              ePWM_Range range); // Percent or hex

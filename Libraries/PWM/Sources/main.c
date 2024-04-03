@@ -57,16 +57,18 @@ void main(void)
   PLL_To20MHz();   // Configure main clock to 20 MHz (implications for timers)
   SWL_Init();      // Standard initialization for switches and LEDs
   SEG_Init();      // Standard initializaton for 7-seg displays
-  RTI_Init();      // Initialize RTI timer
+  //RTI_Init();      // Initialize RTI timer
 
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
-  LCD_Init(); // My current LCD drivers need RTI and interrupts. //FIXME
-  LCD_StringJustify(0,"PWMERATOR",eLCD_Just_Center); //Top line, centered
-  LCD_StringJustify(1,"---------",eLCD_Just_Center); //Second line, centered
+  //LCD_Init(); // My current LCD drivers need RTI and interrupts. //FIXME
+  //LCD_StringJustify(0,"PWMERATOR",eLCD_Just_Center); //Top line, centered
+  //LCD_StringJustify(1,"---------",eLCD_Just_Center); //Second line, centered
 
   // PWM Sanity Check
   //PWM_InitChannel(ePWM_Chan5,ePWM_PreSc8,125,ePWM_8Bit,ePWM_High,100,5);
   PWM_Init(ePWM_Chan5,100,ePWM_8Bit,ePWM_High,ePWM_Percent);
+  PWM_SetDuty(ePWM_Chan5,1);
+
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
@@ -74,7 +76,7 @@ void main(void)
   for (;;)
   {
     //Tricolour rainbow
-    TRI_Cycle(TRI_Rainbow,6,5000);
+    //TRI_Cycle(TRI_Rainbow,6,5000);
     asm WAI; //Wait for something interesting to happen
   }
 }
