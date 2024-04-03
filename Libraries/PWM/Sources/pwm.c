@@ -33,8 +33,9 @@ int PWM_Init(ePWM_Channel chan, // Which channel
 {
     //Variables
     unsigned long int tickFactor = 0; //Number of bus cycles per single PWM cycle
-    unsigned char prescale = 0x01; // Prescaler value (0-7)
-    unsigned long int scale = 1; //Scale value (8 or 16-bit) ; 
+    unsigned char prescale = 0; // Prescaler value (0-7)
+    unsigned long int scale = 0; //Scale value (8 or 16-bit) ; 
+    unsigned int period = 0; //Period will be defined as 100, 0xFF, or 0xFFFF
 
     //Initial checks
     if (gPLL_CurrentBusSpeed < 0) // PLL not set up yet
@@ -47,14 +48,21 @@ int PWM_Init(ePWM_Channel chan, // Which channel
 
     switch(range) //Period will be in uSec
     {
-        case ePWM_Percent: tickFactor = gPLL_CurrentBusSpeed /(freq * 100ul); break;
+        case ePWM_Percent: 
+            tickFactor = gPLL_CurrentBusSpeed /(freq * 100ul); 
+            period = 100; 
+            break;
         case ePWM_Hex:
             switch (res)
             {
                 case ePWM_8Bit:
-                    tickFactor =  gPLL_CurrentBusSpeed / (freq * 256ul); break;
-                case ePWM_16bit:
-                    tickFactor =  gPLL_CurrentBusSpeed / (freq * 65536ul); break;
+                    tickFactor =  gPLL_CurrentBusSpeed / (freq * 256ul); 
+                    period = 0xFF;
+                    break;
+                case ePWM_16Bit:
+                    tickFactor =  gPLL_CurrentBusSpeed / (freq * 65536ul); 
+                    period = 0xFFFF;
+                    break;
             }
     }
     //Can we even do this frequency at the specified resolution and range?
@@ -83,8 +91,8 @@ int PWM_Init(ePWM_Channel chan, // Which channel
     if (prescale >= 8) return ePWM_Err_FreqOutofRange;
 
     //Ok, if we're here, we should be able to use the values we just calculated:
-    //last term is just a quick and dirty '50%' (i.e. range/2).
-    return PWM_InitChannel(chan,prescale,scale,res,pol,range,range>>1);
+    //last term is just a quick and dirty '50%' (i.e. period/2).
+    return PWM_InitChannel(chan,prescale,scale,res,pol,period,period>>1);
 }
 
 //Meant to be called from above.

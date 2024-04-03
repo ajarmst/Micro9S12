@@ -11,39 +11,52 @@
 #ifndef SWLEDH
 #define SWLEDH
 
-typedef unsigned int uint;
+#define SWLBUTTONCOUNT 5; // 5 different buttons
+#define SWLEVENTCOUNT 2; // 2 possible events (down, up)
+#define SWLDEBOUNCEDELAY 10; //millisec between button checks
 
-typedef enum eSWL_SWITCHES{
+typedef unsigned int uint;
+typedef unsigned char byte;
+
+typedef enum eSWL_LED{
+  eGreen = 32,
+  eYellow = 64,
+  eRed = 128,
+  eAllLEDs = 224 //Sum of the above
+} eSWL_LED;
+
+typedef enum eSWL_SWITCH{
   eMiddle = 1, //0b0001
   eRight = 2,  //0b0010
   eDown = 4,   //0b0100
   eLeft = 8,   //0b1000
   eUp = 16,    //0b0001 0000
   eAllSwitches = 31 //Sum of above = 2 to the 5th -1 0010 0000 - 1 = 0001 1111
-} eSWL_SWITCHES;
+} eSWL_SWITCH;
 
-typedef enum eSWL_LEDS{
-  eGreen = 32,
-  eYellow = 64,
-  eRed = 128,
-  eAllLEDs = 224 //Sum of the above
-} eSWL_LEDS;
+typedef enum eSWL_EVENT{
+  eUp = 0,
+  eDown = 1
+} eSWL_EVENT;
+
+//Array of function  pointers to manage button events
+extern volatile void(*swlEvents)(void)[SWLBUTTONCOUNT][SWLEVENTCOUNT];
 
 /////////////////////////////////////////////////////////////////////////////
 // Library Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
-void SWL_Init(void); // Set up GPIO port
+void SWL_Init(void); // Set up GPIO port and button server
 byte SWL_GetSwitches(void);  //Returns an octal value for switch states
-byte SWL_GetSwitchesDelay(byte ms);  //As above, but ! only set if switch is still on after delay
-byte SWL_GetSwitchesEdge(); //Debounced leading edge
-void SWL_SetLEDs(uint mask); //Sets leds to state described by mask
-void SWL_ClearLEDs (uint mask); //clears (shuts off) all 3 LEDs
-void SWL_ToggleLEDs (uint mask); //Toggle specified LED(s)
+void SWL_SetLEDs(uint mask); //Sets leds defined by mask
+void SWL_ClearLEDs (uint mask); //clears (shuts off) leds def by mask
+void SWL_ToggleLEDs (uint mask); //Toggle specified LEDs
+void SWL_RegisterEvent (eSWL_SWITCH switch, eSWL_EVENT event, void(*fp)(void));
+//The below meant to be called by RTI at some specified debounce delay
+void SWL_SwitchService(void); //Function to check switches and call events
 
 /////////////////////////////////////////////////////////////////////////////
 // Hidden Helpers (local to implementation only)
 /////////////////////////////////////////////////////////////////////////////
 
 #endif
-
