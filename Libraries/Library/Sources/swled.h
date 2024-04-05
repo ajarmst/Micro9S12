@@ -54,6 +54,8 @@ void SWL_ToggleLEDs (uint mask); //Toggle specified LEDs
 void SWL_RegisterEvent (eSWL_SWITCH switch, eSWL_EVENT event, void(*fp)(void));
 //The below meant to be called by RTI at some specified debounce delay
 void SWL_SwitchService(void); //Function to check switches and call events
+//Converts a switch enum to an index (effectively LOG_2)
+byte SWL_2In(eSWL_SWITCH switch);
 
 /////////////////////////////////////////////////////////////////////////////
 // Hidden Helpers (local to implementation only)

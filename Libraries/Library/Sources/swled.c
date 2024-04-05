@@ -56,7 +56,7 @@ void SWL_ToggleLEDs (uint mask)
 void SWL_RegisterEvent (eSWL_SWITCH switch, eSWL_EVENT event,
                         void(*fp)(void))
 {
-
+  swlEvents[SWL_2In(switch)][event] = fp;
 }
 
 //The below meant to be called by RTI at some specified debounce delay
@@ -68,6 +68,7 @@ void SWL_SwitchService(void) //Function to check switches and call events
   byte currChanged = 0; //What switches have just changed?
   byte actionRequired = 0; //What switches do I need to maybe act for
   eSWL_SWITCH switch = 0; //Loop counter
+  void(fp*)(void) = NULL; //Function pointer for switch actions.
 
   //Get the current state of my switches, and figure out which are different
   //from the last time I looked.
@@ -85,10 +86,22 @@ void SWL_SwitchService(void) //Function to check switches and call events
   //Now, service our action required, where the current state of the button
   //determines which of two possible events
   //Iterate through switches
-  for(switch = eMiddle; switch < eAllSwitches; switch <<=1)
-    {
-      if(switch | actionRequired) //Need to do something
-        if(swlEvents[])
+  for(switch = eMiddle; switch < eAllSwitches; switch <<= 1)
+    if(switch | actionRequired) //Need to do something
+      {
+        //Get the registered function (if it exists) from the array
+        //of registrations. Second index is 0 or 1 (release or press)
+        //which can be gotten from the current state
+        fp = swlEvents[SWL_2In(switch)][(currSwitches|switch)?1:0];
+        //Call it if it exists
+        if(fp) fp();
+      }
+}
 
-    }
+//Converts a switch enum to an index (effectively LOG_2)
+byte SWL_2In(eSWL_SWITCH switch)
+{
+  byte b = 0;  //return value
+  while(switch>>=1) b++; //Count how many right shifts to get 0
+  return b - 1; //Index is one less than that
 }
