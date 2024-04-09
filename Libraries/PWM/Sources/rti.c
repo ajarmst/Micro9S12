@@ -2,6 +2,9 @@
 #include <hidef.h> /* common defines and macros */
 #include "derivative.h"
 
+//Current count of RTI events
+volatile unsigned int rtiCount = 0;
+
 // Array of rtiEvents
 volatile rtiEvent rtiEvents[RTIEVENTCOUNT];
 // Pointer to handler function
@@ -23,7 +26,6 @@ void RTI_Init(void)
     // Enable my interrupts
     CRGINT |= CRGINT_RTIE_MASK;
 }
-
 
 //Use RTI for a millisecond-scale blocking delay (used in LCD code)
 void RTI_BlockingDelay(unsigned int delay) //Blocking delay in msec
@@ -55,10 +57,9 @@ interrupt VectorNumber_Vrti void Vrti_ISR(void)
     ++rtiCount;
     // Run rtiHandler if it is set and we are an even multiple of rtiInterval
     for (i = 0; i < RTIEVENTCOUNT; ++i) {
-      
-        if (rtiEvents[i].function && //If event has a function,
-            rtiEvents[i].period && //and a non-zero period
-            !(rtiCount % rtiEvents[i].period)) //and current time evenly divisible by period
-            rtiEvents[i].function(); //then call the function.
+      if (rtiEvents[i].function && //If event has a function,
+          rtiEvents[i].period && //and a non-zero period
+          !(rtiCount % rtiEvents[i].period)) //and current time evenly divisible by period
+        rtiEvents[i].function(); //then call the function.
     }
 }

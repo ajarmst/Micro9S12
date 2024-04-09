@@ -3,12 +3,14 @@
 #include <hidef.h>      /* common defines and macros */
 #include "derivative.h" 
 
-#define RTIEVENTCOUNT 10 /* number of events in event arrayy*/
+#define RTIEVENTCOUNT 10 /* number of events in event array*/
+
+typedef void (*EventHandler)(void);
 
 typedef struct rtiEvent
 {
     unsigned int period;
-    void(*function)(void);
+    EventHandler function;
 } rtiEvent;
 
 extern volatile rtiEvent rtiEvents[RTIEVENTCOUNT];
