@@ -30,7 +30,8 @@
 /////////////////////////////////////////////////////////////////////////////
 
 void ToggleYellow(void);
-void Rainbow(void);
+void RedOn(void);
+void RedOff(void);
 
 /////////////////////////////////////////////////////////////////////////////
 // Global Variables
@@ -57,14 +58,13 @@ void main(void)
   /////////////////////////////////////////////////////////////////////////////
   _DISABLE_COP();  // No watchdog
   PLL_To20MHz();   // Configure main clock to 20 MHz (implications for timers)
+  RTI_Init();      // Initialize RTI timer (I use RTI everywhere, needs to be 1st)
   SWL_Init();      // Standard initialization for switches and LEDs
   SEG_Init();      // Standard initializaton for 7-seg displays
-  RTI_Init();      // Initialize RTI timer
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
-  TRI_Cycle(TRI_Rainbow,6,500); //Boot up signal
   LCD_Init(); // My current LCD drivers need RTI and interrupts. //FIXME
-  LCD_StringJustify(0,"Motor Demo",eLCD_Just_Center); //Top line, centered
-  LCD_StringJustify(1,"----------",eLCD_Just_Center); //Second line, centered
+  LCD_StringJustify(0,"Switch Demo",eLCD_Just_Center); //Top line, centered
+  LCD_StringJustify(1,"-----------",eLCD_Just_Center); //Second line, centered
 
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
@@ -72,8 +72,9 @@ void main(void)
 
   //Test Button Server
   SWL_RegisterEvent(eRight,eUp,ToggleYellow);
-  SWL_RegisterEvent(eLeft, eDown, ToggleYellow);
-  SWL_RegisterEvent(eMiddle, eDown, Rainbow);
+  SWL_RegisterEvent(eLeft,eDown, ToggleYellow);
+  SWL_RegisterEvent(eMiddle,eDown, RedOn);
+  SWL_RegisterEvent(eMiddle,eUp, RedOff);
 
   for (;;)
   {
@@ -90,9 +91,14 @@ void ToggleYellow(void)
   SWL_ToggleLEDs(eYellow);
 }
 
-void Rainbow(void)
+void RedOn(void)
 {
-  TRI_Cycle(TRI_Rainbow, 6, 2000);
+  SWL_SetLEDs(eRed);
+}
+
+void RedOff(void)
+{
+  SWL_ClearLEDs(eRed);
 }
   
 
