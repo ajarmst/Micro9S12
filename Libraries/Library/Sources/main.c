@@ -29,6 +29,8 @@
 // Local Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
+void ToggleYellow(void);
+void Rainbow(void);
 
 /////////////////////////////////////////////////////////////////////////////
 // Global Variables
@@ -58,8 +60,8 @@ void main(void)
   SWL_Init();      // Standard initialization for switches and LEDs
   SEG_Init();      // Standard initializaton for 7-seg displays
   RTI_Init();      // Initialize RTI timer
-
   EnableInterrupts; // Ensure our board will respond to interrupt signals.
+  TRI_Cycle(TRI_Rainbow,6,500); //Boot up signal
   LCD_Init(); // My current LCD drivers need RTI and interrupts. //FIXME
   LCD_StringJustify(0,"Motor Demo",eLCD_Just_Center); //Top line, centered
   LCD_StringJustify(1,"----------",eLCD_Just_Center); //Second line, centered
@@ -68,10 +70,29 @@ void main(void)
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
 
+  //Test Button Server
+  SWL_RegisterEvent(eRight,eUp,ToggleYellow);
+  SWL_RegisterEvent(eLeft, eDown, ToggleYellow);
+  SWL_RegisterEvent(eMiddle, eDown, Rainbow);
+
   for (;;)
   {
-    //Tricolour rainbow
-    TRI_Cycle(TRI_Rainbow,6,5000);
     asm WAI; //Wait for something interesting to happen
   }
 }
+
+/////////////////////////////////////////////////////////////////////////////
+// Helper Functions (mostly RTI event handlers)
+/////////////////////////////////////////////////////////////////////////////
+
+void ToggleYellow(void)
+{
+  SWL_ToggleLEDs(eYellow);
+}
+
+void Rainbow(void)
+{
+  TRI_Cycle(TRI_Rainbow, 6, 2000);
+}
+  
+

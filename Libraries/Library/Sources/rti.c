@@ -2,6 +2,9 @@
 #include <hidef.h> /* common defines and macros */
 #include "derivative.h"
 
+//Current count of RTI events
+volatile unsigned int rtiCount = 0;
+
 // Array of rtiEvents
 volatile rtiEvent rtiEvents[RTIEVENTCOUNT];
 // Pointer to handler function
