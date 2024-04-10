@@ -107,9 +107,9 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
 {
     //Select prescaler for clock
     if(Chan2Clock(chan)) //Clock B
-        PWMPRCLK = (PWMPRCLK & 0xF0) | (prescale << 4);
+        PWMPRCLK = (PWMPRCLK & 0x0F) | (prescale << 4);
     else //Clock A
-        PWMPRCLK = (PWMPRCLK & 0xFF) | (prescale);
+        PWMPRCLK = (PWMPRCLK & 0xF0) | (prescale);
 
     //Select scale for clock
     if(scale) //Non-zero means use SA/SB for that channel and set
