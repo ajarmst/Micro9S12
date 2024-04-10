@@ -29,6 +29,8 @@
 // Local Prototypes
 /////////////////////////////////////////////////////////////////////////////
 
+#define MAXFREQ 2000000ul
+#define MINFREQ 25
 //Available Frequency Increments
 typedef enum eFreqInc
 {
@@ -44,7 +46,7 @@ typedef enum eFreqInc
 //Available Duty Increments
 typedef enum eDutyInc
 {
-  e1pc = 0,
+  e1pc = 1,
   e5pc = 5,
   e10pc = 10
 } eDutyInc;
@@ -52,8 +54,8 @@ typedef enum eDutyInc
 //Current settings for interface. Manages two PWM channels
 typedef struct sAppSetting
 {
-  unsigned long int freqIncrement; // Stepsize to inc/dec frequency
-  unsigned char dutyIncrement; // Stepsize to inc/dec duty
+  long int freqIncrement; // Stepsize to inc/dec frequency
+  char dutyIncrement; // Stepsize to inc/dec duty
   unsigned char selectedChannel; // Controlling which channel? 0=A, 1=B
 } sAppSetting;
 
@@ -61,8 +63,8 @@ typedef struct sAppSetting
 typedef struct sPWMSetting
 {
   unsigned char channel; // 0-7
-  unsigned long int frequency; //Hz
-  unsigned char duty; // 0-100
+  long int frequency; //Hz
+  char duty; // 0-100
 } sPWMSetting;
 
 //Generate 20 character string describing channel setting
@@ -70,6 +72,11 @@ typedef struct sPWMSetting
 //Designed to be passed to LCD. Returns pointer to buffer.
 //Selected means that this  is the currently controlled channel
 char * SettingString(char * szBuffer,sPWMSetting s,int selected);
+
+//Update the Frequency of current Channel
+void UpdateFrequency();
+//Update the Duty of current Channel
+void UpdateDuty();
 
 //Event Handlers for Switches
 void IncFrequency(); //Increment freqency by freqIncrement
@@ -91,12 +98,12 @@ void UpdateSegs(); //Display current chan/duty and frequency to segs,leds
 /////////////////////////////////////////////////////////////////////////////
 
 //Buffer for string manipulation
-char szBuffer[256] = {0};
+volatile char szBuffer[256] = {0};
 
 //Current App Settings
-sAppSetting appSet = {100,10,0}; //Inc by 100 hz, 10% duty, controlling Chan A
-sPWMSetting pwmA = {2,1000,50}; //Start chan 2 at 1 KHz, 50%
-sPWMSetting pwmB = {5,10000,20}; //Start chan 5 at 10 Khz, 20%
+volatile sAppSetting appSet = {100,10,0}; //Inc by 100 hz, 10% duty, controlling Chan A
+volatile sPWMSetting pwmA = {2,1000,50}; //Start chan 2 at 1 KHz, 50%
+volatile sPWMSetting pwmB = {5,10000,20}; //Start chan 5 at 10 Khz, 20%
 
 /////////////////////////////////////////////////////////////////////////////
 // Constants
@@ -160,43 +167,128 @@ char * SettingString(char * szBuffer,sPWMSetting s,int selected)
 
 }
 
+//Update the Frequency of current Channel
+void UpdateFrequency()
+{
+
+  //Changing frequency likely changed the duty, so...
+  UpdateDuty();
+}
+
+//Update the duty of current Channel
+void UpdateDuty()
+{
+
+}
+
 //Event Handlers for Switches
 
 void IncFrequency() //Increment freqency by freqIncrement
 {
-
+  switch (appSet.selectedChannel)
+    {
+    case 0: //Channel A
+      PWMa.frequency += appSet.freqIncrement;
+      if(PWMa.frequency > MAXFREQ) PWMa.frequency = MAXFREQ;
+      break;
+    case 1: //Channel B
+      PWMb.frequency += appSet.freqIncrement;
+      if(PWMb.frequency > MAXFREQ) PWMb.frequency = MAXFREQ;
+      break;
+    }
+  UpdateFrequency();
 }
 
 void DecFrequency() //Decrement frequency by freqIncrement
 {
-
+  switch (appSet.selectedChannel)
+    {
+    case 0: //Channel A
+      PWMa.frequency -= appSet.freqIncrement;
+      if(PWMa.frequency < MINFREQ) PWMa.frequency = MINFREQ;
+      break;
+    case 1: //Channel B
+      PWMb.frequency -= appSet.freqIncrement;
+      if(PWMb.frequency < MINFREQ) PWMb.frequency = MINFREQ;
+      break;
+    }
+  UpdateFrequency();
 }
 
 void IncDuty() //Increment duty by dutyIncrement
 {
-
+  switch (appSet.selectedChannel)
+    {
+    case 0: //Channel A
+      PWMa.duty += appSet.dutyIncrement;
+      if(PWMa.duty > 99) PWMa.duty = 99;
+      break;
+    case 1: //Channel B
+      PWMb.duty += appSet.dutyIncrement;
+      if(PWMb.duty > 99) PWMb.duty = 99;
+      break;
+    }
+  UpdateDuty();
 }
 
 void DecDuty() //Decrement duty by dutyIncrement
 {
-
+  switch (appSet.selectedChannel)
+    {
+    case 0: //Channel A
+      PWMa.duty -= appSet.dutyIncrement;
+      if(PWMa.duty < 1) PWMa.duty = 1;
+      break;
+    case 1: //Channel B
+      PWMb.duty -= appSet.dutyIncrement;
+      if(PWMb.duty < 1) PWMb.duty = 1;
+      break;
+    }
+  UpdateDuty();
 }
 
 void SwitchChannel() //Toggle between controlling A or B channels
 {
-
+  //Trinary op cantrip for bit flip.
+  appSet.selectedChannel = appSet.selectedChannel ? 0 : 1;
 }
 
 //Event Handlers for J port Interrupts
 
 void CycleFreqScale() //Change the increment for frequency changes
 {
-
+  //Basically just a simple state machine iterating over our enum
+  switch (appSet.freqIncrement)
+    {
+    case e1Hz: // 1
+      appSet.freqIncrement = e10Hz; break;
+    case e10Hz: // 10
+      appSet.freqIncrement = e100Hz; break;
+    case e100Hz: // 100
+      appSet.freqIncrement = e1KHz; break;
+    case e1KHz: // 1,000
+      appSet.freqIncrement = e10KHz; break;
+    case e10KHz: // 10,000
+      appSet.freqIncrement = e100KHz; break;
+    case e100KHz: // 100,000
+      appSet.freqIncrement = e1MHz; break;
+    default: // 1,000,000 or anything else
+      appSet.freqIncrement = e1Hz; break;
+    }
 }
 
 void CycleDutyScale() //Change the increment for duty changes
 {
-
+  //Same state machine idea as above
+  switch (appSet.dutyIncrement)
+    {
+    case e1pc:
+      appSet.dutyIncrement=e5pc; break;
+    case e5pc:
+      appSet.dutyIncrement=e10pc; break;
+    default: //e10pc or anything else
+      appSet.dutyIncrement=e1pc; break;
+    }
 }
 
 //Event Handlers for RTI
@@ -208,5 +300,22 @@ void UpdateLCD() //Display current settings and state to LCD
 
 void UpdateSegs() //Display current chan/duty and frequency to segs,leds
 {
+  float mantissa = 0; //Used for frequency in SI scale (3 digits)
+  //Which of our two channels is currently the active one?
+  sPWMSetting chan = appSet.selectedChannel?PWMa:PWMb;
+  //First of all, put which channel we're looking at on top leftmost
+  SEG_8H(0,appSet.selectedChannel?0xB:0xA);
+  //Now put the two digits of the duty on the top rightmost
+  SEG_8H(2,chan.frequency/10);
+  SEG_8H(3,chan.frequency%10);
 
+  //Now, throw the frequency on the bottom ones
+  //First, clear the LEDs, as we'll use them to indicate multiplier
+  SWL_ClearLEDs(eAllLEDs);
+
+  if(chan.frequency/1000000l) //Mega scale
+    {
+      mantissa = chan.frequency/1000000l;
+      //SEG_Normal()
+    }
 }
