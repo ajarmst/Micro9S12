@@ -31,19 +31,19 @@
 
 #define MAXFREQ 2000000ul
 #define MINFREQ 25
-//Available Frequency Increments
+// Available Frequency Increments
 typedef enum eFreqInc
 {
-  e1Hz = 0, //1
-  e10Hz = 1, // 10
-  e100Hz = 2, //100
-  e1KHz = 3, //1000
-  e10KHz = 4, //10,000
-  e100KHz = 5, //100,000
-  e1MHz = 6 //1,000,000
+  e1Hz = 0,    // 1
+  e10Hz = 1,   // 10
+  e100Hz = 2,  // 100
+  e1KHz = 3,   // 1000
+  e10KHz = 4,  // 10,000
+  e100KHz = 5, // 100,000
+  e1MHz = 6    // 1,000,000
 } eFreqInc;
 
-//Available Duty Increments
+// Available Duty Increments
 typedef enum eDutyInc
 {
   e1pc = 1,
@@ -51,67 +51,66 @@ typedef enum eDutyInc
   e10pc = 10
 } eDutyInc;
 
-//Current settings for interface. Manages two PWM channels
+// Current settings for interface. Manages two PWM channels
 typedef struct sAppSetting
 {
-  long int freqIncrement; // Stepsize to inc/dec frequency
-  char dutyIncrement; // Stepsize to inc/dec duty
+  long int freqIncrement;        // Stepsize to inc/dec frequency
+  char dutyIncrement;            // Stepsize to inc/dec duty
   unsigned char selectedChannel; // Controlling which channel? 0=A, 1=B
 } sAppSetting;
 
-//Current Settings for a Channel
+// Current Settings for a Channel
 typedef struct sPWMSetting
 {
   unsigned char channel; // 0-7
-  long int frequency; //Hz
-  char duty; // 1-99
+  long int frequency;    // Hz
+  char duty;             // 1-99
 } sPWMSetting;
 
-//Generate 20 character string describing channel setting
-//store in buffer (presumed to have at least 21 chars)
-//Designed to be passed to LCD. Returns pointer to buffer.
-//Selected means that this  is the currently controlled channel
-char * SettingString(char * szBuffer,sPWMSetting s,int selected);
+// Generate 20 character string describing channel setting
+// store in buffer (presumed to have at least 21 chars)
+// Designed to be passed to LCD. Returns pointer to buffer.
+// Selected means that this  is the currently controlled channel
+char *SettingString(char *szBuffer, sPWMSetting s, int selected);
 
-//Convert an eFreqInc (power of 10) to a long int
+// Convert an eFreqInc (power of 10) to a long int
 long int FreqInc2Freq(eFreqInc inc);
 
-//Update the Frequency of current Channel
+// Update the Frequency of current Channel
 void UpdateFrequency();
-//Update the Duty of current Channel
+// Update the Duty of current Channel
 void UpdateDuty();
 
-//Event Handlers for Switches
-void IncFrequency(); //Increment freqency by freqIncrement
-void DecFrequency(); //Decrement frequency by freqIncrement
-void IncDuty(); //Increment duty by dutyIncrement
-void DecDuty(); //Decrement duty by dutyIncrement
-void SwitchChannel(); //Toggle between controlling A or B channels
+// Event Handlers for Switches
+void IncFrequency();  // Increment freqency by freqIncrement
+void DecFrequency();  // Decrement frequency by freqIncrement
+void IncDuty();       // Increment duty by dutyIncrement
+void DecDuty();       // Decrement duty by dutyIncrement
+void SwitchChannel(); // Toggle between controlling A or B channels
 
-//Event Handlers for J port Interrupts
-void CycleFreqScale(); //Change the increment for frequency changes
-void CycleDutyScale(); //Change the increment for duty changes
+// Event Handlers for J port Interrupts
+void CycleFreqScale(); // Change the increment for frequency changes
+void CycleDutyScale(); // Change the increment for duty changes
 
-//Event Handlers for RTI
-void UpdateLCD(); //Display current settings and state to LCD
-void UpdateSegs(); //Display current chan/duty and frequency to segs,leds
+// Event Handlers for RTI
+void UpdateLCD();  // Display current settings and state to LCD
+void UpdateSegs(); // Display current chan/duty and frequency to segs,leds
 
 /////////////////////////////////////////////////////////////////////////////
 // Global Variables
 /////////////////////////////////////////////////////////////////////////////
 
-//Buffer for string manipulation
+// Buffer for string manipulation
 volatile char szBuffer[256] = {0};
 
-//Current App Settings
-volatile sAppSetting appSet = {100,10,0}; //Inc by 100 hz, 10% duty, controlling Chan A
-volatile sPWMSetting PWMa = {2,1000,50}; //Start chan 2 at 1 KHz, 50%
-volatile sPWMSetting PWMb = {5,10000,20}; //Start chan 5 at 10 Khz, 20%
+// Current App Settings
+volatile sAppSetting appSet = {100, 10, 0}; // Inc by 100 hz, 10% duty, controlling Chan A
+volatile sPWMSetting PWMa = {2, 1000, 50};  // Start chan 2 at 1 KHz, 50%
+volatile sPWMSetting PWMb = {5, 10000, 20}; // Start chan 5 at 10 Khz, 20%
 
 /////////////////////////////////////////////////////////////////////////////
 // Constants
 /////////////////////////////////////////////////////////////////////////////
-
 
 /////////////////////////////////////////////////////////////////////////////
 // Main Entry
@@ -126,18 +125,18 @@ void main(void)
   /////////////////////////////////////////////////////////////////////////////
   // One-Time Initializations
   /////////////////////////////////////////////////////////////////////////////
-  _DISABLE_COP();  // No watchdog
-  PLL_To20MHz();   // Configure main clock to 20 MHz (implications for timers)
-  RTI_Init();      // Initialize RTI timer
-  SWL_Init();      // Standard initialization for switches and LEDs
-  SEG_Init();      // Standard initializaton for 7-seg displays
+  _DISABLE_COP(); // No watchdog
+  PLL_To20MHz();  // Configure main clock to 20 MHz (implications for timers)
+  RTI_Init();     // Initialize RTI timer
+  SWL_Init();     // Standard initialization for switches and LEDs
+  SEG_Init();     // Standard initializaton for 7-seg displays
 
-  EnableInterrupts; // Ensure our board will respond to interrupt signals.
-  LCD_Init(); // My current LCD drivers need RTI and interrupts. //FIXME
-  LCD_StringJustify(0,"PWMERATOR",eLCD_Just_Center); //Top line, centered
-  LCD_StringJustify(1,"---------",eLCD_Just_Center); //Second line, centered
+  EnableInterrupts;                                    // Ensure our board will respond to interrupt signals.
+  LCD_Init();                                          // My current LCD drivers need RTI and interrupts. //FIXME
+  LCD_StringJustify(0, "PWMERATOR", eLCD_Just_Center); // Top line, centered
+  LCD_StringJustify(1, "---------", eLCD_Just_Center); // Second line, centered
 
-  //Set up User Interface
+  // Set up User Interface
   SWL_RegisterEvent(eTop, eDown, IncFrequency);
   SWL_RegisterEvent(eBottom, eDown, DecFrequency);
   SWL_RegisterEvent(eRight, eDown, IncDuty);
@@ -147,195 +146,269 @@ void main(void)
   PTJ_InitButton(ePTJ_Btn0, ePTJ_Rising, CycleDutyScale);
   PTJ_InitButton(ePTJ_Btn1, ePTJ_Rising, CycleFreqScale);
 
+  RTI_RegisterEvent(1, UpdateSegs, 250);
+  RTI_RegisterEvent(2, UpdateLCD, 1000);
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
 
   for (;;)
-    {
-      asm WAI; //Wait for something interesting to happen
-    }
+  {
+    asm WAI; // Wait for something interesting to happen
+  }
 }
 
 /////////////////////////////////////////////////////////////////////////////
 // Local Function Implementations
 /////////////////////////////////////////////////////////////////////////////
 
-//Generate 20 character string describing channel setting
-//store in buffer (presumed to have at least 21 chars)
-//Designed to be passed to LCD. Returns pointer to buffer.
-//Selected means that this  is the currently controlled channel
-char * SettingString(char * szBuffer,sPWMSetting s,int selected)
+// Generate 20 character string describing channel setting
+// store in buffer (presumed to have at least 21 chars)
+// Designed to be passed to LCD. Returns pointer to buffer.
+// Selected means that this  is the currently controlled channel
+char *SettingString(char *szBuffer, sPWMSetting s, int selected)
 {
-
 }
 
-
-//Convert an eFreqInc (power of 10) to a long int
+// Convert an eFreqInc (power of 10) to a long int
 long int FreqInc2Freq(eFreqInc inc)
 {
-  //Probably can do this with math, but a lookup is fine
-  switch(inc)
+  // Probably can do this with math, but a lookup is fine
+  switch (inc)
   {
-    case e10Hz:  return 10l; break;
-    case e100Hz: return 100l; break;
-    case e1KHz: return 1000l; break;
-    case e10KHz: return 10000l; break;
-    case e100KHz: return 100000l; break;
-    case e1MHz: return 1000000l; break;
-    default:return 1l; break; //e1Hz or anything else
+  case e10Hz:
+    return 10l;
+    break;
+  case e100Hz:
+    return 100l;
+    break;
+  case e1KHz:
+    return 1000l;
+    break;
+  case e10KHz:
+    return 10000l;
+    break;
+  case e100KHz:
+    return 100000l;
+    break;
+  case e1MHz:
+    return 1000000l;
+    break;
+  default:
+    return 1l;
+    break; // e1Hz or anything else
   }
 }
 
-//Update the Frequency of current Channel
+// Update the Frequency of current Channel
 void UpdateFrequency()
 {
 
-  //Changing frequency likely changed the duty, so...
+  // Changing frequency likely changed the duty, so...
   UpdateDuty();
 }
 
-//Update the duty of current Channel
+// Update the duty of current Channel
 void UpdateDuty()
 {
-
 }
 
-//Event Handlers for Switches
+// Event Handlers for Switches
 
-void IncFrequency() //Increment freqency by freqIncrement
+void IncFrequency() // Increment freqency by freqIncrement
 {
   switch (appSet.selectedChannel)
-    {
-    case 0: //Channel A
-      PWMa.frequency += FreqInc2Freq(appSet.freqIncrement);
-      if(PWMa.frequency > MAXFREQ) PWMa.frequency = MAXFREQ;
-      break;
-    case 1: //Channel B
-      PWMb.frequency += FreqInc2Freq(appSet.freqIncrement);
-      if(PWMb.frequency > MAXFREQ) PWMb.frequency = MAXFREQ;
-      break;
-    }
+  {
+  case 0: // Channel A
+    PWMa.frequency += FreqInc2Freq(appSet.freqIncrement);
+    if (PWMa.frequency > MAXFREQ)
+      PWMa.frequency = MAXFREQ;
+    break;
+  case 1: // Channel B
+    PWMb.frequency += FreqInc2Freq(appSet.freqIncrement);
+    if (PWMb.frequency > MAXFREQ)
+      PWMb.frequency = MAXFREQ;
+    break;
+  }
   UpdateFrequency();
 }
 
-void DecFrequency() //Decrement frequency by freqIncrement
+void DecFrequency() // Decrement frequency by freqIncrement
 {
   switch (appSet.selectedChannel)
-    {
-    case 0: //Channel A
-      PWMa.frequency -= FreqInc2Freq(appSet.freqIncrement);
-      if(PWMa.frequency < MINFREQ) PWMa.frequency = MINFREQ;
-      break;
-    case 1: //Channel B
-      PWMb.frequency -= FreqInc2Freq(appSet.freqIncrement);
-      if(PWMb.frequency < MINFREQ) PWMb.frequency = MINFREQ;
-      break;
-    }
+  {
+  case 0: // Channel A
+    PWMa.frequency -= FreqInc2Freq(appSet.freqIncrement);
+    if (PWMa.frequency < MINFREQ)
+      PWMa.frequency = MINFREQ;
+    break;
+  case 1: // Channel B
+    PWMb.frequency -= FreqInc2Freq(appSet.freqIncrement);
+    if (PWMb.frequency < MINFREQ)
+      PWMb.frequency = MINFREQ;
+    break;
+  }
   UpdateFrequency();
 }
 
-void IncDuty() //Increment duty by dutyIncrement
+void IncDuty() // Increment duty by dutyIncrement
 {
   switch (appSet.selectedChannel)
-    {
-    case 0: //Channel A
-      PWMa.duty += appSet.dutyIncrement;
-      if(PWMa.duty > 99) PWMa.duty = 99;
-      break;
-    case 1: //Channel B
-      PWMb.duty += appSet.dutyIncrement;
-      if(PWMb.duty > 99) PWMb.duty = 99;
-      break;
-    }
+  {
+  case 0: // Channel A
+    PWMa.duty += appSet.dutyIncrement;
+    if (PWMa.duty > 99)
+      PWMa.duty = 99;
+    break;
+  case 1: // Channel B
+    PWMb.duty += appSet.dutyIncrement;
+    if (PWMb.duty > 99)
+      PWMb.duty = 99;
+    break;
+  }
   UpdateDuty();
 }
 
-void DecDuty() //Decrement duty by dutyIncrement
+void DecDuty() // Decrement duty by dutyIncrement
 {
   switch (appSet.selectedChannel)
-    {
-    case 0: //Channel A
-      PWMa.duty -= appSet.dutyIncrement;
-      if(PWMa.duty < 1) PWMa.duty = 1;
-      break;
-    case 1: //Channel B
-      PWMb.duty -= appSet.dutyIncrement;
-      if(PWMb.duty < 1) PWMb.duty = 1;
-      break;
-    }
+  {
+  case 0: // Channel A
+    PWMa.duty -= appSet.dutyIncrement;
+    if (PWMa.duty < 1)
+      PWMa.duty = 1;
+    break;
+  case 1: // Channel B
+    PWMb.duty -= appSet.dutyIncrement;
+    if (PWMb.duty < 1)
+      PWMb.duty = 1;
+    break;
+  }
   UpdateDuty();
 }
 
-void SwitchChannel() //Toggle between controlling A or B channels
+void SwitchChannel() // Toggle between controlling A or B channels
 {
-  //Trinary op cantrip for bit flip.
+  // Trinary op cantrip for bit flip.
   appSet.selectedChannel = appSet.selectedChannel ? 0 : 1;
 }
 
-//Event Handlers for J port Interrupts
+// Event Handlers for J port Interrupts
 
-void CycleFreqScale() //Change the increment for frequency changes
+void CycleFreqScale() // Change the increment for frequency changes
 {
-  //Basically just a simple state machine iterating over our enum
+  // Basically just a simple state machine iterating over our enum
   switch (appSet.freqIncrement)
-    {
-    case e1Hz: // 1
-      appSet.freqIncrement = e10Hz; break;
-    case e10Hz: // 10
-      appSet.freqIncrement = e100Hz; break;
-    case e100Hz: // 100
-      appSet.freqIncrement = e1KHz; break;
-    case e1KHz: // 1,000
-      appSet.freqIncrement = e10KHz; break;
-    case e10KHz: // 10,000
-      appSet.freqIncrement = e100KHz; break;
-    case e100KHz: // 100,000
-      appSet.freqIncrement = e1MHz; break;
-    default: // 1,000,000 or anything else
-      appSet.freqIncrement = e1Hz; break;
-    }
+  {
+  case e1Hz: // 1
+    appSet.freqIncrement = e10Hz;
+    break;
+  case e10Hz: // 10
+    appSet.freqIncrement = e100Hz;
+    break;
+  case e100Hz: // 100
+    appSet.freqIncrement = e1KHz;
+    break;
+  case e1KHz: // 1,000
+    appSet.freqIncrement = e10KHz;
+    break;
+  case e10KHz: // 10,000
+    appSet.freqIncrement = e100KHz;
+    break;
+  case e100KHz: // 100,000
+    appSet.freqIncrement = e1MHz;
+    break;
+  default: // 1,000,000 or anything else
+    appSet.freqIncrement = e1Hz;
+    break;
+  }
 }
 
-void CycleDutyScale() //Change the increment for duty changes
+void CycleDutyScale() // Change the increment for duty changes
 {
-  //Same state machine idea as above
+  // Same state machine idea as above
   switch (appSet.dutyIncrement)
-    {
-    case e1pc:
-      appSet.dutyIncrement=e5pc; break;
-    case e5pc:
-      appSet.dutyIncrement=e10pc; break;
-    default: //e10pc or anything else
-      appSet.dutyIncrement=e1pc; break;
-    }
+  {
+  case e1pc:
+    appSet.dutyIncrement = e5pc;
+    break;
+  case e5pc:
+    appSet.dutyIncrement = e10pc;
+    break;
+  default: // e10pc or anything else
+    appSet.dutyIncrement = e1pc;
+    break;
+  }
 }
 
-//Event Handlers for RTI
+// Event Handlers for RTI
 
-void UpdateLCD() //Display current settings and state to LCD
+void UpdateLCD() // Display current settings and state to LCD
 {
-
 }
 
-void UpdateSegs() //Display current chan/duty and frequency to segs,leds
+void UpdateSegs() // Display current chan/duty and frequency to segs,leds
 {
-  float mantissa = 0; //Used for frequency in SI scale (3 digits)
-  //Which of our two channels is currently the active one?
-  sPWMSetting chan = appSet.selectedChannel?PWMb:PWMa;
-  //First of all, put which channel we're looking at on top leftmost
-  SEG_8H(0,appSet.selectedChannel?0xB:0xA);
-  //Now put the two digits of the duty on the top rightmost
-  SEG_8H(2,chan.frequency/10);
-  SEG_8H(3,chan.frequency%10);
+  float mantissa = 0;   // Used for frequency in SI scale (3 digits)
+  int intissa = 0;      // Integral part of mantissa
+  unsigned char dp = 0; // After which digit is decimal
 
-  //Now, throw the frequency on the bottom ones
-  //First, clear the LEDs, as we'll use them to indicate multiplier
+  // Which of our two channels is currently the active one?
+  sPWMSetting chan = appSet.selectedChannel ? PWMb : PWMa;
+  // First of all, put which channel we're looking at on top leftmost
+  SEG_Normal(0, appSet.selectedChannel ? 0xB : 0xA,eSEG_DP_On);
+  // Now put the two digits of the duty on the top rightmost
+  SEG_Normal(2, chan.duty / 10, eSEG_DP_Off);
+  SEG_Normal(3, chan.duty % 10, eSEG_DP_Off);
+
+  // Now, throw the frequency on the bottom ones
+  // First, clear the LEDs, as we'll use them to indicate multiplier
   SWL_ClearLEDs(eAllLEDs);
 
-  if(chan.frequency/1000000l) //Mega scale
+  // Now, figure out our scale
+  if (chan.frequency / 1000000l) // Mega scale
+  {
+    mantissa = chan.frequency / 1000000.0f;
+    // Turn on Green LED for "megaHz"
+    SWL_SetLEDs(eGreen);
+  }
+  else if (chan.frequency / 1000l) // Kilo scale
+  {
+    mantissa = chan.frequency / 1000.0f;
+    // Turn on Yellow LED for "kiloHz"
+    SWL_SetLEDs(eYellow);
+  }
+  else // no scale
+  {
+    mantissa = chan.frequency;
+    // Turn on Red LED for "Hz"
+    SWL_SetLEDs(eRed);
+  }
+
+  if(mantissa > 99) // Three digits
     {
-      mantissa = chan.frequency/1000000.0f;
-      //SEG_Normal()
+    // No need for decimal (decimal after 3rd)
+    dp = 2;
+    intissa = (int)mantissa;
     }
+  else if ((int)mantissa > 9) //Two digits
+    {
+    // Decimal after second
+    dp = 1;
+    intissa = (int)(mantissa * 10);
+    }
+  else //1 digit
+  {
+    // Decimal after first
+    dp = 0;
+    intissa = (int)(mantissa * 100);
+  }
+  
+  SEG_Normal(5,intissa/100,
+          (dp==0)?eSEG_DP_On:eSEG_DP_Off);
+  intissa %=100;
+  SEG_Normal(6,intissa/10,
+          (dp==1)?eSEG_DP_On:eSEG_DP_Off);
+  intissa%=10;
+  SEG_Normal(7,intissa,eSEG_DP_Off);
 }
