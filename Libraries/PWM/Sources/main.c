@@ -34,13 +34,13 @@
 //Available Frequency Increments
 typedef enum eFreqInc
 {
-  e1Hz = 1,
-  e10Hz = 10,
-  e100Hz = 100,
-  e1KHz = 1000,
-  e10KHz = 10000,
-  e100KHz = 100000,
-  e1MHz = 1000000
+  e1Hz = 0, //1
+  e10Hz = 1, // 10
+  e100Hz = 2, //100
+  e1KHz = 3, //1000
+  e10KHz = 4, //10,000
+  e100KHz = 5, //100,000
+  e1MHz = 6 //1,000,000
 } eFreqInc;
 
 //Available Duty Increments
@@ -64,7 +64,7 @@ typedef struct sPWMSetting
 {
   unsigned char channel; // 0-7
   long int frequency; //Hz
-  char duty; // 0-100
+  char duty; // 1-99
 } sPWMSetting;
 
 //Generate 20 character string describing channel setting
@@ -72,6 +72,9 @@ typedef struct sPWMSetting
 //Designed to be passed to LCD. Returns pointer to buffer.
 //Selected means that this  is the currently controlled channel
 char * SettingString(char * szBuffer,sPWMSetting s,int selected);
+
+//Convert an eFreqInc (power of 10) to a long int
+long int FreqInc2Freq(eFreqInc inc);
 
 //Update the Frequency of current Channel
 void UpdateFrequency();
@@ -102,8 +105,8 @@ volatile char szBuffer[256] = {0};
 
 //Current App Settings
 volatile sAppSetting appSet = {100,10,0}; //Inc by 100 hz, 10% duty, controlling Chan A
-volatile sPWMSetting pwmA = {2,1000,50}; //Start chan 2 at 1 KHz, 50%
-volatile sPWMSetting pwmB = {5,10000,20}; //Start chan 5 at 10 Khz, 20%
+volatile sPWMSetting PWMa = {2,1000,50}; //Start chan 2 at 1 KHz, 50%
+volatile sPWMSetting PWMb = {5,10000,20}; //Start chan 5 at 10 Khz, 20%
 
 /////////////////////////////////////////////////////////////////////////////
 // Constants
@@ -167,6 +170,23 @@ char * SettingString(char * szBuffer,sPWMSetting s,int selected)
 
 }
 
+
+//Convert an eFreqInc (power of 10) to a long int
+long int FreqInc2Freq(eFreqInc inc)
+{
+  //Probably can do this with math, but a lookup is fine
+  switch(inc)
+  {
+    case e10Hz:  return 10l; break;
+    case e100Hz: return 100l; break;
+    case e1KHz: return 1000l; break;
+    case e10KHz: return 10000l; break;
+    case e100KHz: return 100000l; break;
+    case e1MHz: return 1000000l; break;
+    default:return 1l; break; //e1Hz or anything else
+  }
+}
+
 //Update the Frequency of current Channel
 void UpdateFrequency()
 {
@@ -188,11 +208,11 @@ void IncFrequency() //Increment freqency by freqIncrement
   switch (appSet.selectedChannel)
     {
     case 0: //Channel A
-      PWMa.frequency += appSet.freqIncrement;
+      PWMa.frequency += FreqInc2Freq(appSet.freqIncrement);
       if(PWMa.frequency > MAXFREQ) PWMa.frequency = MAXFREQ;
       break;
     case 1: //Channel B
-      PWMb.frequency += appSet.freqIncrement;
+      PWMb.frequency += FreqInc2Freq(appSet.freqIncrement);
       if(PWMb.frequency > MAXFREQ) PWMb.frequency = MAXFREQ;
       break;
     }
@@ -204,11 +224,11 @@ void DecFrequency() //Decrement frequency by freqIncrement
   switch (appSet.selectedChannel)
     {
     case 0: //Channel A
-      PWMa.frequency -= appSet.freqIncrement;
+      PWMa.frequency -= FreqInc2Freq(appSet.freqIncrement);
       if(PWMa.frequency < MINFREQ) PWMa.frequency = MINFREQ;
       break;
     case 1: //Channel B
-      PWMb.frequency -= appSet.freqIncrement;
+      PWMb.frequency -= FreqInc2Freq(appSet.freqIncrement);
       if(PWMb.frequency < MINFREQ) PWMb.frequency = MINFREQ;
       break;
     }
@@ -302,7 +322,7 @@ void UpdateSegs() //Display current chan/duty and frequency to segs,leds
 {
   float mantissa = 0; //Used for frequency in SI scale (3 digits)
   //Which of our two channels is currently the active one?
-  sPWMSetting chan = appSet.selectedChannel?PWMa:PWMb;
+  sPWMSetting chan = appSet.selectedChannel?PWMb:PWMa;
   //First of all, put which channel we're looking at on top leftmost
   SEG_8H(0,appSet.selectedChannel?0xB:0xA);
   //Now put the two digits of the duty on the top rightmost
@@ -315,7 +335,7 @@ void UpdateSegs() //Display current chan/duty and frequency to segs,leds
 
   if(chan.frequency/1000000l) //Mega scale
     {
-      mantissa = chan.frequency/1000000l;
+      mantissa = chan.frequency/1000000.0f;
       //SEG_Normal()
     }
 }

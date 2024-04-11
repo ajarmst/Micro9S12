@@ -54,7 +54,7 @@ byte SWL_GetSwitches(void);  //Returns an octal value for switch states
 void SWL_SetLEDs(uint mask); //Sets leds defined by mask
 void SWL_ClearLEDs (uint mask); //clears (shuts off) leds def by mask
 void SWL_ToggleLEDs (uint mask); //Toggle specified LEDs
-void SWL_RegisterEvent (eSWL_SWITCH switch, eSWL_EVENT event, EventHandler handler);
+void SWL_RegisterEvent (eSWL_SWITCH button, eSWL_EVENT event, EventHandler handler);
 //The below meant to be called by RTI at some specified debounce delay
 void SWL_SwitchService(void); //Function to check switches and call events
 //Converts a switch enum to an index (effectively LOG_2)
