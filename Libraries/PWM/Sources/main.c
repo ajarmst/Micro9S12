@@ -70,8 +70,10 @@ typedef struct sPWMSetting
 // Generate 20 character string describing channel setting
 // store in buffer (presumed to have at least 21 chars)
 // Designed to be passed to LCD. Returns pointer to buffer.
-// Selected means that this  is the currently controlled channel
-char *SettingString(char *szBuffer, sPWMSetting s, int selected);
+// Channel is A or B. Selected means that this  is the currently
+// controlled channel
+char *SettingString(char *szBuffer, sPWMSetting s, 
+    char channel, int selected);
 
 // Convert an eFreqInc (power of 10) to a long int
 long int FreqInc2Freq(eFreqInc inc);
@@ -166,8 +168,13 @@ void main(void)
 // store in buffer (presumed to have at least 21 chars)
 // Designed to be passed to LCD. Returns pointer to buffer.
 // Selected means that this  is the currently controlled channel
-char *SettingString(char *szBuffer, sPWMSetting s, int selected)
+char *SettingString(char *szBuffer, sPWMSetting s, char channel, int selected)
 {
+  sprintf(szBuffer,"%c%c (%c)%c: %.1E %s : %d%%",
+    selected?"*":" ", channel, s.channel, selected?"*":" ",
+    s.frequency, "Hz",
+    s.duty);
+  return szBuffer;
 }
 
 // Convert an eFreqInc (power of 10) to a long int
@@ -345,6 +352,12 @@ void CycleDutyScale() // Change the increment for duty changes
 
 void UpdateLCD() // Display current settings and state to LCD
 {
+  LCD_StringJustify(2,
+    SettingString(szBuffer,PWMa,'A',!appSet.selectedChannel),
+    eLCD_Just_Left);
+  LCD_StringJustify(3,
+    SettingString(szBuffer,PWMb,'B',appSet.selectedChannel),
+    eLCD_Just_Left);
 }
 
 void UpdateSegs() // Display current chan/duty and frequency to segs,leds
