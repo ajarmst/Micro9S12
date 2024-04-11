@@ -112,9 +112,9 @@ void UpdateSegs(); // Display current chan/duty and frequency to segs,leds
 volatile char szBuffer[256] = {0};
 
 // Current App Settings
-volatile sAppSetting appSet = {100, 10, 0}; // Inc by 100 hz, 10% duty, controlling Chan A
-volatile sPWMSetting PWMa = {2, 1000, 50};  // Start chan 2 at 1 KHz, 50%
-volatile sPWMSetting PWMb = {5, 10000, 20}; // Start chan 5 at 10 Khz, 20%
+volatile sAppSetting appSet = {e100Hz, e5pc, 0}; // Inc by 100 hz, 10% duty, controlling Chan A
+volatile sPWMSetting PWMa = {2, 100, 5};  // Start chan 2 at 100 Hz, 5%
+volatile sPWMSetting PWMb = {5, 2500, 20}; // Start chan 5 at 10 Khz, 20%
 
 /////////////////////////////////////////////////////////////////////////////
 // Constants
@@ -154,13 +154,15 @@ void main(void)
   PTJ_InitButton(ePTJ_Btn1, ePTJ_Rising, CycleFreqScale);
 
   RTI_RegisterEvent(1, UpdateSegs, 250);
-  RTI_RegisterEvent(2, UpdateLCD, 1000);
+  //RTI_RegisterEvent(2, UpdateLCD, 1000);
 
   //Time to start the party:
-  appSet.selectedChannel = PWMb.channel;
   UpdateFrequency();
-  appSet.selectedChannel = PWMa.channel;
+  SwitchChannel();
   UpdateFrequency();
+  SwitchChannel();
+
+  UpdateLCD();
 
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
@@ -273,17 +275,21 @@ char *FreqInc2String(char *szBuffer, eFreqInc inc)
 // Update the Frequency of current Channel
 void UpdateFrequency()
 {
-  sPWMSetting s = appSet.selectedChannel?PWMa:PWMb;
-  PWM_Init(s.channel,s.frequency,ePWM_8Bit,ePWM_High,ePWM_Percent);
+  sPWMSetting s = appSet.selectedChannel?PWMb:PWMa;
+  DisableInterrupts;
+  PWM_Init(s.channel, s.frequency,
+       ePWM_8Bit,ePWM_High,ePWM_Percent);
   // Changing frequency might have changed the duty, so...
   UpdateDuty();
+  EnableInterrupts;
 }
 
 // Update the duty of current Channel
 void UpdateDuty()
 {
-  sPWMSetting s = appSet.selectedChannel?PWMa:PWMb;
+  sPWMSetting s = appSet.selectedChannel?PWMb:PWMa;
   PWM_SetDuty(s.channel,s.duty);
+  UpdateLCD();
 }
 
 // Event Handlers for Switches
@@ -364,6 +370,7 @@ void SwitchChannel() // Toggle between controlling A or B channels
 {
   // Trinary op cantrip for bit flip.
   appSet.selectedChannel = appSet.selectedChannel ? 0 : 1;
+  UpdateLCD();
 }
 
 // Event Handlers for J port Interrupts
@@ -392,6 +399,7 @@ void CycleFreqScale() // Change the increment for frequency changes
     appSet.freqIncrement = e1Hz;
     break;
   }
+  UpdateLCD();
 }
 
 void CycleDutyScale() // Change the increment for duty changes
@@ -409,6 +417,7 @@ void CycleDutyScale() // Change the increment for duty changes
     appSet.dutyIncrement = e1pc;
     break;
   }
+  UpdateLCD();
 }
 
 // Event Handlers for RTI
@@ -416,6 +425,7 @@ void CycleDutyScale() // Change the increment for duty changes
 void UpdateLCD() // Display current settings and state to LCD
 {
   char szScratch[255] = {0};
+  DisableInterrupts;
   sprintf(szBuffer,"+/-%s +/-%2d%%",
       FreqInc2String(szScratch,appSet.freqIncrement),
       appSet.dutyIncrement);
@@ -426,6 +436,7 @@ void UpdateLCD() // Display current settings and state to LCD
   LCD_StringJustify(3,
     SettingString(szBuffer,PWMb,'B',appSet.selectedChannel),
     eLCD_Just_Left);
+  EnableInterrupts;
 }
 
 void UpdateSegs() // Display current chan/duty and frequency to segs,leds

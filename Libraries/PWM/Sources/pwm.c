@@ -105,6 +105,9 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
              unsigned int duty // number of ticks in duty
              )
 {
+    //Disable the channel while we're fooling around
+    PWME &= ~(1<<chan);
+
     //Select prescaler for clock
     if(Chan2Clock(chan)) //Clock B
         PWMPRCLK = (PWMPRCLK & 0x0F) | (prescale << 4);
@@ -217,7 +220,8 @@ int PWM_InitChannel(ePWM_Channel chan, // Which channel
             return ePWM_ERR_InvalidChannel;
 
     }
-    // All done
+    // All done.  Re-enable the channel
+    PWME |= (1<<chan);
     return 0;
 }
 
