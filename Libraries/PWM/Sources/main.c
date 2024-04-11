@@ -40,7 +40,6 @@ typedef enum eFreqInc
   e1KHz = 3,   // 1000
   e10KHz = 4,  // 10,000
   e100KHz = 5, // 100,000
-  e1MHz = 6    // 1,000,000
 } eFreqInc;
 
 // Available Duty Increments
@@ -75,8 +74,15 @@ typedef struct sPWMSetting
 char *SettingString(char *szBuffer, sPWMSetting s,
     char channel, int selected);
 
+//Generate an 8 character (9 w/null terminator)
+//string describing a frequency
+char * Freq2String (char *szBuffer, long int freq);
+
 // Convert an eFreqInc (power of 10) to a long int
 long int FreqInc2Freq(eFreqInc inc);
+
+//String describing the current frequency increment
+char * FreqInc2String(char * szBuffer, eFreqInc inc);
 
 // Update the Frequency of current Channel
 void UpdateFrequency();
@@ -102,7 +108,7 @@ void UpdateSegs(); // Display current chan/duty and frequency to segs,leds
 // Global Variables
 /////////////////////////////////////////////////////////////////////////////
 
-// Buffer for string manipulation
+// Buffers for string manipulation
 volatile char szBuffer[256] = {0};
 
 // Current App Settings
@@ -135,8 +141,7 @@ void main(void)
 
   EnableInterrupts;                                    // Ensure our board will respond to interrupt signals.
   LCD_Init();                                          // My current LCD drivers need RTI and interrupts. //FIXME
-  LCD_StringJustify(0, "PWMERATOR", eLCD_Just_Center); // Top line, centered
-  LCD_StringJustify(1, "---------", eLCD_Just_Center); // Second line, centered
+  LCD_StringJustify(0, "PWMerator", eLCD_Just_Center); // Top line, centered
 
   // Set up User Interface
   SWL_RegisterEvent(eTop, eDown, IncFrequency);
@@ -150,6 +155,13 @@ void main(void)
 
   RTI_RegisterEvent(1, UpdateSegs, 250);
   RTI_RegisterEvent(2, UpdateLCD, 1000);
+
+  //Time to start the party:
+  appSet.selectedChannel = PWMb.channel;
+  UpdateFrequency();
+  appSet.selectedChannel = PWMa.channel;
+  UpdateFrequency();
+
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
   /////////////////////////////////////////////////////////////////////////////
@@ -170,10 +182,37 @@ void main(void)
 // Selected means that this  is the currently controlled channel
 char *SettingString(char *szBuffer, sPWMSetting s, char channel, int selected)
 {
-  sprintf(szBuffer,"%c%c (%d)%c: %.1E %s : %d%%",
-          selected?'>':' ', channel, s.channel, selected?'<':' ',
-          s.frequency, "Hz",
-          s.duty);
+  char szScratch[256] = {0}; //For intermediate strings
+  sprintf(szBuffer,"%c%c(%d):%s :%2d%%%c",
+          selected?0b01111110:' ', channel, s.channel, 
+          Freq2String(szScratch,s.frequency),
+          s.duty,selected?0b01111111:' ');
+  return szBuffer;
+}
+
+//Generate an 8 character (9 w/null terminator)
+//string describing a frequency
+char * Freq2String (char *szBuffer, long int freq)
+{
+  float mantissa = 0.0f;
+  char szUnit[4] = "";
+  char szMant[5] = "";
+  if(freq/1000000l) //Mega
+  {
+    strcpy(szUnit,"MHz");
+    mantissa = freq/1.0e6f;
+  }
+  else if (freq/1000l) //Kilo
+  {
+    strcpy(szUnit,"kHz");
+    mantissa = freq/1.0e3f;
+  }
+  else //No multiplier
+  {
+    strcpy(szUnit,"  Hz");
+    mantissa = (float) freq;
+  }
+  sprintf(szBuffer,"%4.3g %s", mantissa, szUnit);
   return szBuffer;
 }
 
@@ -198,26 +237,53 @@ long int FreqInc2Freq(eFreqInc inc)
   case e100KHz:
     return 100000l;
     break;
-  case e1MHz:
-    return 1000000l;
-    break;
   default:
     return 1l;
     break; // e1Hz or anything else
   }
 }
 
+//String describing the current frequency increment
+char *FreqInc2String(char *szBuffer, eFreqInc inc)
+{
+  switch (inc)
+  {
+  case e10Hz:
+    strcpy(szBuffer, "  10 Hz");
+    break;
+  case e100Hz:
+    strcpy(szBuffer, " 100 Hz");
+    break;
+  case e1KHz:
+    strcpy(szBuffer, "  1 kHz");
+    break;
+  case e10KHz:
+    strcpy(szBuffer, " 10 kHz");
+    break;
+  case e100KHz:
+    strcpy(szBuffer, "100 kHz");
+    break;
+  default:
+    strcpy(szBuffer, "   1 Hz");
+    break; // e1Hz or anything else
+  }
+  return szBuffer;
+}
+
 // Update the Frequency of current Channel
 void UpdateFrequency()
 {
-
-  // Changing frequency likely changed the duty, so...
+  sPWMSetting s = appSet.selectedChannel?PWMa:PWMb;
+  PWM_Init(s.channel,s.frequency,ePWM_8Bit,ePWM_High,ePWM_Percent);
+  // Changing frequency might have changed the duty, so...
   UpdateDuty();
 }
 
 // Update the duty of current Channel
 void UpdateDuty()
 {
+  sPWMSetting s = appSet.selectedChannel?PWMa:PWMb;
+  PWM_SetDuty(s.channel,s.duty);
 }
 
 // Event Handlers for Switches
@@ -322,10 +388,7 @@ void CycleFreqScale() // Change the increment for frequency changes
   case e10KHz: // 10,000
     appSet.freqIncrement = e100KHz;
     break;
-  case e100KHz: // 100,000
-    appSet.freqIncrement = e1MHz;
-    break;
-  default: // 1,000,000 or anything else
+  default: // 100,000 or anything else
     appSet.freqIncrement = e1Hz;
     break;
   }
@@ -352,6 +415,11 @@ void CycleDutyScale() // Change the increment for duty changes
 
 void UpdateLCD() // Display current settings and state to LCD
 {
+  char szScratch[255] = {0};
+  sprintf(szBuffer,"+/-%s +/-%2d%%",
+      FreqInc2String(szScratch,appSet.freqIncrement),
+      appSet.dutyIncrement);
+  LCD_StringJustify(1,szBuffer,eLCD_Just_Left);
   LCD_StringJustify(2,
     SettingString(szBuffer,PWMa,'A',!appSet.selectedChannel),
     eLCD_Just_Left);
