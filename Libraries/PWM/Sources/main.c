@@ -72,7 +72,7 @@ typedef struct sPWMSetting
 // Designed to be passed to LCD. Returns pointer to buffer.
 // Channel is A or B. Selected means that this  is the currently
 // controlled channel
-char *SettingString(char *szBuffer, sPWMSetting s, 
+char *SettingString(char *szBuffer, sPWMSetting s,
     char channel, int selected);
 
 // Convert an eFreqInc (power of 10) to a long int
@@ -170,10 +170,10 @@ void main(void)
 // Selected means that this  is the currently controlled channel
 char *SettingString(char *szBuffer, sPWMSetting s, char channel, int selected)
 {
-  sprintf(szBuffer,"%c%c (%c)%c: %.1E %s : %d%%",
-    selected?"*":" ", channel, s.channel, selected?"*":" ",
-    s.frequency, "Hz",
-    s.duty);
+  sprintf(szBuffer,"%c%c (%d)%c: %.1E %s : %d%%",
+          selected?'>':' ', channel, s.channel, selected?'<':' ',
+          s.frequency, "Hz",
+          s.duty);
   return szBuffer;
 }
 
@@ -416,7 +416,7 @@ void UpdateSegs() // Display current chan/duty and frequency to segs,leds
     dp = 0;
     intissa = (int)(mantissa * 100);
   }
-  
+
   SEG_Normal(5,intissa/100,
           (dp==0)?eSEG_DP_On:eSEG_DP_Off);
   intissa %=100;
