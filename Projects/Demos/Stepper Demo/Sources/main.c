@@ -58,10 +58,9 @@ void main(void)
   // One-Time Initializations
   /////////////////////////////////////////////////////////////////////////////
   _DISABLE_COP();        // No watchdog
-  PLL_To20MHz();                         // Configure the main clock to 20 MHz (implications for timers)
-  SWL_Init();                            // Standard initialization for switches and LEDs
-  SEG_Init();                            // Standard initializaton for 7-seg displays
-  RTI_Init();                            // Initialize RTI timer
+  SWL_Init();            // Standard initialization for switches and LEDs
+  SEG_Init();            // Standard initializaton for 7-seg displays
+  RTI_Init();           // Initialize RTI timer
 
   /////////////////////////////////////////////////////////////////////////////
   // Main Program Loop
