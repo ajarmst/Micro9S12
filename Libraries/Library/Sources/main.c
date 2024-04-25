@@ -100,5 +100,3 @@ void RedOff(void)
 {
   SWL_ClearLEDs(eRed);
 }
-  
-
